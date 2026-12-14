@@ -1,0 +1,15 @@
+# 자습서 검사 도구
+
+물리학·화학·생명과학 자습서 PDF를 만든 뒤 쪽 배치와 줄바꿈을 점검하는 스크립트.
+
+```bash
+python3 fill.py out/physics.pdf 247 258        # 쪽마다 채움 비율, /tmp/chk/pairNN.png(두 쪽씩)
+python3 badbreak.py out/physics.pdf 1 297      # 줄 끝의 = × ÷ →, 숫자와 단위가 갈라진 곳
+```
+
+- `fill.py`: 0.6 아래인 쪽은 빈 곳이 많다. 단원 본문 마지막 쪽(뒤에 마무리 문제 쪽 나눔)과 마무리 문제 마지막 쪽은 비어도 된다.
+- `badbreak.py`: 가운데 놓은 식(→), 분수(pdftotext가 분자·분모를 다른 줄로 읽음), 그림 속 글자도 걸린다.
+  물리학 책에서 남은 경고(Ⅰ-1 무게중심 식, Ⅱ-1 E = ΔV/d, Ⅱ-2 P = E/t, Ⅱ-4 그림 글자, Ⅱ-1 풀이 분수)는 모두 이런 경우라 고치지 않는다.
+- 앞 쪽이 그대로인지 볼 때는 쪽마다 단어를 정렬해 비교한다(그림 글자의 아주 작은 위치 변화에 흔들리지 않음):
+  `pdftotext -f p -l p PDF - | grep -v '^[0-9]*$' | grep -v '개념 자습서' | tr -s ' \n' '\n\n' | sort | md5sum`
+- SVG id가 겹치지 않는지: `grep -o 'id="[^"]*"' build/body.html | sort | uniq -d`
