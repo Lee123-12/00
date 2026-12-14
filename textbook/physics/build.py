@@ -9,6 +9,7 @@
 """
 import importlib
 import json
+import re
 from pathlib import Path
 
 import draw
@@ -16,6 +17,18 @@ from curriculum import PARTS
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / 'build'
+
+
+# 숫자와 단위 사이(1000 J, 6 m/s, 25 %)에서 줄이 바뀌지 않게 한다.
+# 태그 밖의 글자에만 적용한다. SVG 경로 데이터(예: "0 0 A 5 5")를 건드리지 않기 위해서이다.
+UNIT_GAP = re.compile(r'(?<=[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]) (?=(?:kJ|kcal|cal|J|kN|N|kg|km|cm|mm|nm|m|s|%|kW|W|°C|K|mA|A|V|Ω|Hz|eV|C)(?![A-Za-z]))')
+
+
+def keep_units(html):
+    parts = re.split(r'(<[^>]*>)', html)
+    html = ''.join(p if p.startswith('<') else UNIT_GAP.sub('\u00a0', p) for p in parts)
+    # '<보기>에서'가 '<'와 '보기>' 사이에서 갈라지지 않게 한다.
+    return html.replace('&lt;보기&gt;에서', '<span class="nw">&lt;보기&gt;에서</span>')
 
 
 def load_units():
@@ -136,6 +149,7 @@ def main():
         for code, *_ in done:
             body += mods[code].BODY
     body += solutions_all(mods)
+    body = keep_units(body)
     (OUT / 'body.html').write_text(page('물리학 개념 자습서', body), encoding='utf-8')
     (OUT / 'cover.html').write_text(page('표지', cover()), encoding='utf-8')
     print('wrote build/body.html | units:', ', '.join(mods))
