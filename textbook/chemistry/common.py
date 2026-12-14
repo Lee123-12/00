@@ -84,6 +84,11 @@ def ch(f):
     return _SUBNUM.sub(r'<sub>\1</sub>', f) + sup + state
 
 
+def sci(m, e):
+    """본문 속 m×10^e (줄바꿈 없이)"""
+    return f'<span class="nw">{m}×10<sup>{str(e).replace("-", "−")}</sup></span>'
+
+
 ARROWS = {'->': '→', '<=>': '⇌', '<-': '←'}
 
 
