@@ -27,10 +27,12 @@ def mis(*items):
     return box('mis', '오개념 바로잡기', body)
 
 
-def bogi(items, choices):
+def bogi(items, choices, head='보 기'):
+    """보기 상자와 선택지. head=None이면 머리글 없는 상자(대화 문제 등)"""
     li = '<br>'.join(items)
     ch = ''.join(f'<span>{c}</span>' for c in choices)
-    return f'<div class="bogi"><div class="h">보 기</div>{li}</div><div class="choices">{ch}</div>'
+    h = f'<div class="h">{head}</div>' if head else ''
+    return f'<div class="bogi">{h}{li}</div><div class="choices">{ch}</div>'
 
 
 def prob(n, kind, body):
