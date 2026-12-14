@@ -752,9 +752,10 @@ def fig_clip_motor():
 
 
 # ── 예제 그림 ─────────────────────────────────────────────
-def helix(x0, cy, R, n, pitch, rx=9, tube=True):
+def helix(x0, cy, R, n, pitch, rx=9, tube=True, inner=''):
     """원통에 감은 코일을 옆에서 본 모습. 왼쪽 아래 끝에서 시작해 오른쪽 아래 끝에서 끝난다.
     전류가 왼쪽 끝으로 들어가면 앞쪽 가닥에서 아래로 흐르고, 코일 안의 자기장은 오른쪽을 향한다.
+    inner = 코일 속에 있는 것(자석, 철심). 뒤쪽 가닥과 앞쪽 가닥 사이에 그린다.
     반환: (svg, 앞쪽 가닥 가운데 점 목록)"""
     t0, N = math.pi, 48 * n
     pts = []
@@ -775,6 +776,7 @@ def helix(x0, cy, R, n, pitch, rx=9, tube=True):
         b += (f'<path d="M{x0 - 8},{cy - R + 3} L{xe + 8},{cy - R + 3} A{rx + 2},{R - 3} 0 0 1 {xe + 8},{cy + R - 3} '
               f'L{x0 - 8},{cy + R - 3} A{rx + 2},{R - 3} 0 0 1 {x0 - 8},{cy - R + 3} Z" fill="#e9edf3" fill-opacity="0.82" '
               f'stroke="#b8c0cc" stroke-width="1"/>')
+    b += inner
     b += ''.join(pl(r, COPPER, 2.2) for r in runs if r[len(r) // 2][2])
     mids = [(x0 + pitch * (k - 0.25) + rx, cy) for k in range(1, n + 1)]
     return b, mids
