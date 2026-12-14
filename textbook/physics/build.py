@@ -83,9 +83,11 @@ def toc(pages):
                 rows += (f'<tr class="todo"><td class="code">{code}</td><td>{title}</td><td class="std">[{std}]</td>'
                          f'<td class="pg">제작 예정</td></tr>')
     rows += f'<tr class="part-row"><td colspan="3">정답과 풀이</td><td class="pg">{pages.get("sol", "")}</td></tr>'
+    todo = any(u[4] is None for _, _, _, units in PARTS for u in units)
+    note = ' ‘제작 예정’인 단원은 차례대로 추가한다.' if todo else ''
     return f'''
 <div class="unit-head page-break"><div class="no">물리학 개념 자습서</div><h1>차례</h1></div>
-<p class="small">단원 순서는 교육과정 성취기준 순서와 같다. ‘제작 예정’인 단원은 차례대로 추가한다.</p>
+<p class="small">단원 순서는 교육과정 성취기준 순서와 같다.{note}</p>
 <table class="toc">{rows}</table>
 '''
 
