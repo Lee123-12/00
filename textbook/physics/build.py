@@ -33,7 +33,7 @@ def marker(key):
 
 def how_to_use():
     legend = ''.join(f'<span>{draw.legend_arrow(c)} {name}</span>' for c, name in
-                     [(draw.BLUE, '속도'), (draw.GREEN, '가속도'), (draw.RED, '힘'), (draw.PURPLE, '변위 · 회전 방향')])
+                     [(draw.BLUE, '속도'), (draw.GREEN, '가속도'), (draw.RED, '힘'), (draw.PURPLE, '변위 · 회전 방향'), (draw.ORANGE, '운동량')])
     return f'''
 <div class="unit-head"><div class="no">시작하기 전에</div><h1>이 책의 구성</h1></div>
 <p>이 책은 2022 개정 교육과정 ‘물리학’의 성취기준 18개를 <b>순서 그대로</b> 18개 단원으로 나누어 설명한다. 단원마다 해당 성취기준의 원문을 함께 실었으니, 학교 진도와 맞추어 공부할 수 있다.</p>

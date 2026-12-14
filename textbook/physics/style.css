@@ -103,7 +103,8 @@ table.t th { background: #e6ecf8; color: #24386b; }
 .cover .toc li b { display: inline-block; width: 7mm; color: #3d63b8; }
 
 /* ── 책 전체 구조 ───────────────────────────────────────── */
-.marker { font-size: 1px; line-height: 0; color: #fff; position: absolute; }
+/* 쪽수 찾기용 표시. absolute로 두면 쪽 나눔 앞쪽에도 찍히므로 글 흐름 안에 아주 작게 둔다. */
+.marker { font-size: 1px; line-height: 0; color: #fff; }
 .unit-head h1 .code { display: inline-block; background: #142650; color: #fff; border-radius: 1.5mm;
   padding: 0 2.6mm; margin-right: 3mm; font-size: 16pt; vertical-align: 2px; }
 .goal .std { margin: 2mm 0 0; padding-top: 2mm; border-top: 0.3mm dashed #c9d2e3; font-size: 9.4pt; color: #33405c; }
