@@ -70,7 +70,7 @@ table.t th { background: #e6ecf8; color: #24386b; }
 
 .bogi { border: 0.3mm solid #9aa7c2; padding: 1.2mm 4mm 1.5mm; margin: 2mm 0; border-radius: 1mm; }
 .bogi .h { text-align: center; font-size: 8.8pt; color: #5b6578; letter-spacing: 0.3em; }
-.choices { display: flex; gap: 7mm; flex-wrap: wrap; font-size: 9.8pt; margin-top: 1mm; }
+.choices { display: flex; gap: 1.2mm 7mm; flex-wrap: wrap; font-size: 9.8pt; margin-top: 1mm; }
 .prob { break-inside: avoid; margin: 0 0 5mm; padding-bottom: 3mm; border-bottom: 0.3mm dashed #c9d2e3; }
 .prob .num { display: inline-block; font-weight: 700; color: #fff; background: #24386b; border-radius: 50%;
   width: 6.2mm; height: 6.2mm; line-height: 6.2mm; text-align: center; margin-right: 2mm; font-size: 9.5pt; }
