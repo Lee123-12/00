@@ -5,11 +5,11 @@ const { execFileSync } = require('child_process');
 const path = require('path');
 
 const here = __dirname;
-const out = process.argv[2] || path.join(here, 'out', 'physics-sample-force-and-motion.pdf');
+const out = process.argv[2] || path.join(here, 'out', 'physics.pdf');
 
 const footer = `<div style="width:100%; font-size:8px; color:#8a94a6; padding:0 15mm;
   display:flex; justify-content:space-between; font-family:'Noto Sans CJK KR', sans-serif;">
-  <span>물리학 · 힘과 운동</span><span class="pageNumber"></span></div>`;
+  <span>물리학 개념 자습서</span><span class="pageNumber"></span></div>`;
 
 (async () => {
   require('fs').mkdirSync(path.dirname(out), { recursive: true });

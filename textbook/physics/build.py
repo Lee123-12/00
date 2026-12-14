@@ -1,434 +1,144 @@
 #!/usr/bin/env python3
-"""물리학 자습서 · 샘플 단원 「힘과 운동」 HTML 빌더.
+"""물리학 개념 자습서 HTML 빌더.
 
-    python3 build.py      # build/cover.html, build/body.html 생성
-    node render.js        # PDF로 출력
+    ./make.sh            # 전체 빌드 (차례 쪽수까지 맞춘 PDF)
 
-내용(본문·예제·풀이)은 이 파일에, 그림은 figures.py에 있다.
+구성: 표지(cover.html) + 본문(body.html)
+본문 = 이 책의 구성 → 차례 → 대단원 표지 → 단원들 → 정답과 풀이(모든 단원)
+단원 내용은 units/uX_Y.py, 목차와 성취기준은 curriculum.py에 있다.
 """
+import importlib
+import json
 from pathlib import Path
 
-import figures as f
+import draw
+from curriculum import PARTS
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / 'build'
 
-_fig_no = [0]
+
+def load_units():
+    mods = {}
+    for _, _, _, units in PARTS:
+        for code, _, _, _, mod in units:
+            if mod:
+                mods[code] = importlib.import_module(f'units.{mod}')
+    return mods
 
 
-def fig(svg, caption):
-    _fig_no[0] += 1
-    return f'<figure>{svg}<figcaption><b>그림 {_fig_no[0]}</b> {caption}</figcaption></figure>'
+def marker(key):
+    return f'<span class="marker">@@{key}@@</span>'
 
 
-def frac(a, b):
-    return f'<span class="frac"><span>{a}</span><span>{b}</span></span>'
-
-
-def box(kind, tag, body, title=''):
-    t = f'<span class="title">{title}</span>' if title else ''
-    return f'<div class="box {kind}"><span class="tag">{tag}</span>{t}{body}</div>'
-
-
-def mis(*items):
-    body = ''.join(f'<div class="item"><span class="wrong">✗ {w}</span><span class="right">✓ {r}</span> {e}</div>'
-                   for w, r, e in items)
-    return box('mis', '오개념 바로잡기', body)
-
-
-def bogi(items, choices):
-    li = '<br>'.join(items)
-    ch = ''.join(f'<span>{c}</span>' for c in choices)
-    return f'<div class="bogi"><div class="h">보 기</div>{li}</div><div class="choices">{ch}</div>'
-
-
-CH5 = ['① ㄱ', '② ㄴ', '③ ㄱ, ㄷ', '④ ㄴ, ㄷ', '⑤ ㄱ, ㄴ, ㄷ']
-
-v0 = '<i>v</i><sub>0</sub>'
-V, A, S, Tt, F, M, G = '<i>v</i>', '<i>a</i>', '<i>s</i>', '<i>t</i>', '<i>F</i>', '<i>m</i>', '<i>g</i>'
-HALF = frac('1', '2')
-
-# ─────────────────────────────────────────────────────────
-intro = f'''
-<div class="unit-head"><div class="no">Ⅰ. 힘과 에너지 · 샘플 단원</div><h1>힘과 운동</h1></div>
-{box('goal', '학습 목표', '''<ul>
-<li>이동 거리와 변위, 속력과 속도, 가속도를 구별하여 설명할 수 있다.</li>
-<li>운동 그래프의 기울기와 넓이가 나타내는 물리량을 해석할 수 있다.</li>
-<li>등가속도 직선 운동의 식으로 속도, 변위, 시간을 구할 수 있다.</li>
-<li>뉴턴 운동 법칙을 이용하여 물체의 가속도와 힘을 구할 수 있다.</li>
-<li>운동 법칙을 이용하여 정지 거리와 같은 교통안전 문제를 설명할 수 있다.</li>
-</ul>
-<p class="small">관련 성취기준: [12물리01-02] 뉴턴 운동 법칙과 등가속도 운동, 교통안전에의 적용</p>''')}
-<h3>개념 지도</h3>
-<p>이 단원은 두 줄기로 되어 있다. 윗줄은 물체가 <b>어떻게</b> 움직이는지 나타내는 방법이고, 아랫줄은 물체가 <b>왜</b> 그렇게 움직이는지 설명하는 힘과 운동 법칙이다. 두 줄기는 가속도 {A}로 만난다.</p>
-<figure>{f.concept_map()}</figure>
-<h3>이 책의 구성</h3>
+def how_to_use():
+    legend = ''.join(f'<span>{draw.legend_arrow(c)} {name}</span>' for c, name in
+                     [(draw.BLUE, '속도'), (draw.GREEN, '가속도'), (draw.RED, '힘'), (draw.PURPLE, '변위 · 회전 방향')])
+    return f'''
+<div class="unit-head"><div class="no">시작하기 전에</div><h1>이 책의 구성</h1></div>
+<p>이 책은 2022 개정 교육과정 ‘물리학’의 성취기준 18개를 <b>순서 그대로</b> 18개 단원으로 나누어 설명한다. 단원마다 해당 성취기준의 원문을 함께 실었으니, 학교 진도와 맞추어 공부할 수 있다.</p>
 <table class="t">
-<tr><th style="width:30%">구성</th><th>내용</th></tr>
+<tr><th style="width:28%">구성</th><th>내용</th></tr>
+<tr><td><span class="sw" style="background:#5b6578"></span> 학습 목표 · 성취기준</td><td style="text-align:left">단원에서 무엇을 할 수 있어야 하는지와 교육과정의 성취기준 원문을 먼저 확인한다.</td></tr>
 <tr><td><span class="sw" style="background:#3d63b8"></span> 핵심 개념</td><td style="text-align:left">꼭 알아야 할 내용을 짧게 정리했다. 수업 시작과 복습 때 먼저 본다.</td></tr>
 <tr><td><span class="sw" style="background:#c58a00"></span> 비유로 이해하기</td><td style="text-align:left">어려운 개념을 익숙한 상황에 빗대어 설명했다. 꼭 필요한 곳에만 넣었다.</td></tr>
 <tr><td><span class="sw" style="background:#c63d3d"></span> 오개념 바로잡기</td><td style="text-align:left">학생들이 자주 틀리는 생각(✗)과 올바른 생각(✓)을 나란히 비교한다.</td></tr>
 <tr><td><span class="sw" style="background:#2f8a57"></span> 예제</td><td style="text-align:left">개념을 배운 바로 그 자리에서 풀어 보는 문제이다.</td></tr>
 <tr><td><span class="sw" style="background:#24386b"></span> 단원 마무리 문제</td><td style="text-align:left">내신 시험 형식(보기 고르기, 계산, 서술형)으로 단원 전체를 점검한다.</td></tr>
-<tr><td>정답과 풀이</td><td style="text-align:left">예제와 단원 마무리 문제의 풀이는 모두 <b>책 맨 뒤</b>에 모았다.</td></tr>
+<tr><td>정답과 풀이</td><td style="text-align:left">모든 단원의 예제와 단원 마무리 문제 풀이를 <b>책 맨 뒤</b>에 모았다.</td></tr>
 </table>
-<h3>그림 속 화살표 색 약속</h3>
-<div class="legend">
-<span>{f.legend_arrow(f.BLUE)} 속도</span><span>{f.legend_arrow(f.GREEN)} 가속도</span>
-<span>{f.legend_arrow(f.RED)} 힘</span><span>{f.legend_arrow(f.PURPLE)} 변위</span>
-</div>
-<p class="small">이 단원에서 중력 가속도는 <i>g</i> = 10 m/s²으로 계산하고, 특별한 말이 없으면 공기 저항은 무시한다.</p>
+<h3>그림 속 약속</h3>
+<div class="legend">{legend}</div>
+<p class="small">무게중심은 검은 점, 파란 점선은 연직선을 나타낸다. 이 책에서 중력 가속도는 <i>g</i> = 10 m/s²으로 계산하고, 특별한 말이 없으면 공기 저항과 마찰은 무시한다.</p>
 '''
 
-# ─────────────────────────────────────────────────────────
-sec1 = f'''
-<h2 class="sec page-break"><span class="n">1</span>운동을 나타내는 방법</h2>
-{box('core', '핵심 개념', f'''<ul>
-<li><b>이동 거리</b>: 물체가 실제로 지나간 경로의 길이. 크기만 있다.</li>
-<li><b>변위</b>: 처음 위치에서 나중 위치까지의 위치 변화. 크기와 방향이 있다.</li>
-<li><b>속력</b> = 이동 거리 ÷ 걸린 시간, &nbsp;<b>속도</b> = 변위 ÷ 걸린 시간</li>
-<li><b>가속도</b> = 속도 변화량 ÷ 걸린 시간 (단위: m/s²)</li>
-</ul>''')}
-<p>물리량 중에는 크기만 있는 양(<b>스칼라</b>)과 크기와 방향이 함께 있는 양(<b>벡터</b>)이 있다. 이동 거리와 속력은 스칼라이고, 변위·속도·가속도는 벡터이다. 직선 운동에서는 한쪽 방향을 (+)로 정하면 반대 방향은 (−)로 나타낼 수 있다.</p>
 
-<h3>이동 거리와 변위</h3>
-<p>집에서 학교까지 골목길을 따라 걸어갔다면, 실제로 걸은 길의 길이가 <b>이동 거리</b>이고, 집에서 학교를 향해 곧게 그은 화살표가 <b>변위</b>이다. 운동장 트랙을 한 바퀴 돌아 제자리로 오면 이동 거리는 400 m이지만 변위는 0이다.</p>
-<div class="two">
-{fig(f.fig_path(), '이동 거리와 변위')}
-{fig(f.fig_track(), '제자리로 돌아오면 변위는 0')}
-</div>
-{box('analogy', '비유로 이해하기', '<p>이동 거리는 자동차 계기판의 <b>주행 거리계</b>와 같다. 어느 방향으로 가든 달린 만큼 숫자가 계속 늘어난다. 변위는 지도 앱에서 <b>출발지와 도착지를 잇는 화살표</b>와 같다. 아무리 돌아서 가도 출발지와 도착지가 같으면 화살표도 같다.</p>')}
-
-<h3>속력과 속도</h3>
-<p>속력은 ‘얼마나 빠른가’만 나타내고, 속도는 ‘어느 방향으로 얼마나 빠른가’를 나타낸다. 일정한 시간 동안의 값을 <b>평균</b> 속력·평균 속도라 하고, 아주 짧은 순간의 값을 <b>순간</b> 속력·순간 속도라 한다. 자동차 속도계에 표시되는 값은 순간 속력이다.</p>
-<div class="formula"><span>평균 속력 = {frac('이동 거리', '걸린 시간')}</span><span>평균 속도 = {frac('변위', '걸린 시간')}</span></div>
-{box('ex', '예제 1', f'''<p class="q">직선 도로에서 민수가 동쪽으로 40 m를 걸어간 뒤, 서쪽으로 10 m를 되돌아왔다. 걸린 시간은 모두 50초이다.</p>
-<figure>{f.fig_ex1()}</figure>
-<p class="q">(1) 민수의 이동 거리와 변위를 구하시오.<br>(2) 민수의 평균 속력과 평균 속도를 구하시오.</p>''', '이동 거리와 변위')}
-
-<h3>가속도</h3>
-<p>가속도는 1초 동안 속도가 얼마나 변하는지를 나타낸다. 속도의 크기가 변하거나 운동 방향이 바뀌면 가속도가 있다. 가속도의 방향은 <b>속도 변화량의 방향</b>이다.</p>
-<div class="formula"><span>{A} = {frac(f'{V} − {v0}', Tt)}</span><span class="small">({v0}: 처음 속도, {V}: 나중 속도, {Tt}: 걸린 시간)</span></div>
-{fig(f.fig_accel_dir(), '속도와 가속도의 방향에 따라 빨라지기도 하고 느려지기도 한다.')}
-{mis(('가속도가 (−)이면 항상 느려진다.', '(−)는 방향을 나타낼 뿐이다.',
-      '속도와 가속도의 방향이 같으면 빨라지고, 반대이면 느려진다. 왼쪽(−)으로 움직이는 물체가 왼쪽(−)으로 가속되면 오히려 빨라진다.'),
-     ('평균 속도가 0이면 그동안 멈춰 있었다.', '출발점으로 되돌아오면 변위가 0이므로 평균 속도는 0이다.',
-      '하지만 이동 거리는 0이 아니므로 평균 속력은 0이 아니다. (그림 2의 트랙 한 바퀴)'))}
-
-
-
-{box('ex', '예제 2', '<p class="q">직선 도로에서 동쪽으로 10 m/s의 속도로 달리던 자동차가 4초 동안 일정하게 속도가 줄어 동쪽으로 2 m/s가 되었다. 이 동안 자동차의 가속도의 크기와 방향을 구하시오.</p>', '가속도의 크기와 방향')}
+def toc(pages):
+    rows = ''
+    for roman, ptitle, _, units in PARTS:
+        pp = pages.get(f'part-{roman}', '')
+        rows += f'<tr class="part-row"><td colspan="3">{roman}. {ptitle}</td><td class="pg">{pp}</td></tr>'
+        for code, title, std, _, mod in units:
+            if mod:
+                rows += (f'<tr><td class="code">{code}</td><td>{title}</td><td class="std">[{std}]</td>'
+                         f'<td class="pg">{pages.get(code, "")}</td></tr>')
+            else:
+                rows += (f'<tr class="todo"><td class="code">{code}</td><td>{title}</td><td class="std">[{std}]</td>'
+                         f'<td class="pg">제작 예정</td></tr>')
+    rows += f'<tr class="part-row"><td colspan="3">정답과 풀이</td><td class="pg">{pages.get("sol", "")}</td></tr>'
+    return f'''
+<div class="unit-head page-break"><div class="no">물리학 개념 자습서</div><h1>차례</h1></div>
+<p class="small">단원 순서는 교육과정 성취기준 순서와 같다. ‘제작 예정’인 단원은 차례대로 추가한다.</p>
+<table class="toc">{rows}</table>
 '''
 
-# ─────────────────────────────────────────────────────────
-sec2 = f'''
-<h2 class="sec page-break"><span class="n">2</span>운동 그래프 읽기</h2>
-{box('core', '핵심 개념', '''<ul>
-<li><b>위치–시간 그래프</b>: 기울기 = 속도</li>
-<li><b>속도–시간 그래프</b>: 기울기 = 가속도, &nbsp;그래프와 시간축 사이의 넓이 = 변위</li>
-<li><b>가속도–시간 그래프</b>: 그래프와 시간축 사이의 넓이 = 속도 변화량</li>
-</ul>''')}
-<p>운동 그래프는 물체의 운동을 한눈에 보여 준다. 내신 문제의 상당수는 그래프에서 ‘기울기’와 ‘넓이’를 읽는 문제이므로, 각 그래프에서 기울기와 넓이가 무엇을 뜻하는지 꼭 기억하자. 아래 그림은 이 단원에서 가장 자주 쓰는 그래프 여섯 개를 모은 것이다.</p>
-{fig(f.fig_graph_grid(), '등속 직선 운동과 등가속도 직선 운동(정지 상태에서 출발)의 그래프 비교')}
 
-<h3>속도–시간 그래프의 넓이</h3>
-<p>속도–시간 그래프에서 시간축 위쪽의 넓이는 (+) 방향으로 이동한 거리이고, 아래쪽의 넓이는 (−) 방향으로 이동한 거리이다. 그래프가 시간축을 지나는 순간 속도의 부호가 바뀌므로 <b>운동 방향이 바뀐다.</b></p>
-{fig(f.fig_vt_area(), '속도–시간 그래프에서 넓이로 변위와 이동 거리 구하기')}
-{mis(('속도–시간 그래프가 내려가고 있으면 물체가 뒤로 가고 있다.', '그래프가 내려간다는 것은 속도가 줄어든다(가속도가 −)는 뜻이다.',
-      '운동 방향은 그래프가 시간축의 위(+)에 있는지 아래(−)에 있는지로 판단한다. 그림 5에서 0~4초 동안 그래프는 내려가지만 물체는 계속 (+) 방향으로 움직인다.'),
-     ('위치–시간 그래프의 모양이 물체가 움직인 길의 모양이다.', '그래프는 시간에 따른 위치의 변화를 나타낼 뿐이다.',
-      '곧은 길을 달리는 물체도 위치–시간 그래프는 곡선이 될 수 있다(그림 4의 등가속도 운동).'))}
-
-<div class="two-ex">
-{box('ex', '예제 3', f'''<p class="q">그림은 직선 도로에서 운동하는 자동차의 속도를 시간에 따라 나타낸 것이다.</p>
-<figure>{f.fig_ex3()}</figure>
-<p class="q">(1) 0~2초 동안 가속도를 구하시오.<br>(2) 6~8초 동안 가속도를 구하시오.<br>(3) 0~8초 동안 변위의 크기를 구하시오.<br>(4) 0~8초 동안 평균 속도의 크기를 구하시오.</p>''', '속도–시간 그래프 해석')}
-
-{box('ex', '예제 4', f'''<p class="q">그림은 직선 위에서 운동하는 물체의 위치를 시간에 따라 나타낸 것이다.</p>
-<figure>{f.fig_ex4()}</figure>
-<p class="q">(1) 0~2초 동안 물체의 속도를 구하시오.<br>(2) 2~4초 동안 물체는 어떤 운동을 하는가?<br>(3) 4~6초 동안 물체의 속도를 구하시오.<br>(4) 0~6초 동안 이동 거리와 변위의 크기를 구하시오.</p>''', '위치–시간 그래프 해석')}
+def part_open(roman, ptitle, intro, units):
+    rows = ''.join(f'<tr><td class="code">{code}</td><td class="title">{title}</td>'
+                   f'<td class="stdtext"><b>[{std}]</b> {text}</td></tr>' for code, title, std, text, _ in units)
+    return f'''
+<div class="part page-break">{marker('part-' + roman)}
+<div class="part-label">대단원</div><div class="part-no">{roman}</div><h1>{ptitle}</h1>
+<p class="part-intro">{intro}</p>
+<div class="part-sub">이 대단원의 단원과 성취기준</div>
+<table class="part-units">{rows}</table>
 </div>
 '''
 
-# ─────────────────────────────────────────────────────────
-sec3 = f'''
-<h2 class="sec page-break"><span class="n">3</span>등가속도 직선 운동</h2>
-{box('core', '핵심 개념', f'''<p>가속도가 일정한 직선 운동을 <b>등가속도 직선 운동</b>이라 한다. 다음 세 식으로 운동을 모두 계산할 수 있다.</p>
-<div class="formula"><span>① {V} = {v0} + {A}{Tt}</span><span>② {S} = {v0}{Tt} + {HALF}{A}{Tt}²</span><span>③ {V}² − {v0}² = 2{A}{S}</span></div>
-<p class="small" style="text-align:center">{v0}: 처음 속도, &nbsp;{V}: 나중 속도, &nbsp;{A}: 가속도, &nbsp;{Tt}: 걸린 시간, &nbsp;{S}: 변위</p>''')}
 
-<h3>식은 그래프에서 나온다</h3>
-<p>처음 속도가 {v0}이고 가속도가 {A}인 물체의 속도–시간 그래프는 기울기가 {A}인 직선이다. <b>기울기 = 가속도</b>이므로 {Tt}초 후의 속도는 {V} = {v0} + {A}{Tt}이다(식 ①). <b>넓이 = 변위</b>이므로 직사각형({v0}{Tt})과 삼각형({HALF} × {Tt} × {A}{Tt})의 넓이를 더하면 식 ②가 된다. 식 ①과 ②에서 {Tt}를 없애면 식 ③을 얻는다.</p>
-{fig(f.fig_trapezoid(), '등가속도 직선 운동의 속도–시간 그래프로 식 ①, ② 만들기')}
-
-<h3>어떤 식을 쓸까?</h3>
-<table class="t">
-<tr><th>식</th><th>식에 없는 양</th><th>이럴 때 쓴다</th></tr>
-<tr><td>① {V} = {v0} + {A}{Tt}</td><td>{S} (변위)</td><td>변위가 주어지지 않고, 구할 필요도 없을 때</td></tr>
-<tr><td>② {S} = {v0}{Tt} + {HALF}{A}{Tt}²</td><td>{V} (나중 속도)</td><td>나중 속도를 모르고, 구할 필요도 없을 때</td></tr>
-<tr><td>③ {V}² − {v0}² = 2{A}{S}</td><td>{Tt} (시간)</td><td>시간이 주어지지 않고, 구할 필요도 없을 때</td></tr>
-</table>
-{box('steps', '풀이 순서', f'''<ol style="margin:1mm 0; padding-left:5mm">
-<li>운동 방향을 (+)로 정한다.</li>
-<li>주어진 값을 {v0}, {V}, {A}, {Tt}, {S}로 적는다. ‘정지 상태에서 출발’은 {v0} = 0, ‘멈춘다’는 {V} = 0이다.</li>
-<li>구하려는 양과 주어진 양만 들어 있는 식을 위 표에서 고른다.</li>
-<li>느려지는 운동이면 {A}에 (−)를 넣는다. 답의 부호로 방향을 해석한다.</li>
-</ol>''')}
-
-<div class="two-ex">
-{box('ex', '예제 5', '<p class="q">정지해 있던 자동차가 2 m/s²의 일정한 가속도로 출발하였다.<br>(1) 출발한 지 5초 후의 속력을 구하시오.<br>(2) 출발 후 5초 동안 이동한 거리를 구하시오.</p>', '정지 상태에서 출발')}
-{box('ex', '예제 6', '<p class="q">20 m/s로 달리던 자동차가 브레이크를 밟아 일정하게 감속하였더니 40 m를 미끄러진 뒤 멈췄다.<br>(1) 자동차의 가속도를 구하시오.<br>(2) 브레이크를 밟은 뒤 멈출 때까지 걸린 시간을 구하시오.</p>', '시간이 없는 문제')}
-</div>
-
-<h3>연직 방향의 운동</h3>
-<p>공기 저항을 무시하면, 떨어지거나 던져진 물체는 질량과 관계없이 아래 방향으로 크기가 {G}(약 10 m/s²)인 일정한 가속도로 운동한다. 이 가속도를 <b>중력 가속도</b>라 한다. 따라서 연직 방향의 운동도 세 식으로 풀 수 있다. 위쪽을 (+)로 정하면 {A} = −{G}이다.</p>
-{fig(f.fig_throw(), '연직 위로 20 m/s로 던진 공의 1초 간격 위치. 속도는 변하지만 가속도는 항상 같다.')}
-<p>공은 올라가는 동안 1초마다 10 m/s씩 느려지고, 최고점에서 순간적으로 멈춘 뒤, 내려오는 동안 1초마다 10 m/s씩 빨라진다. 올라가는 운동과 내려오는 운동은 서로 대칭이다.</p>
-{mis(('최고점에서는 속도가 0이므로 가속도도 0이다.', '최고점에서도 중력이 작용하므로 가속도는 아래 방향으로 ' + G + '이다.',
-      '가속도가 0이라면 속도가 변하지 않으므로, 공은 최고점에 멈춘 채 떠 있어야 한다.'),
-     ('무거운 물체가 더 빨리 떨어진다.', '공기 저항을 무시하면 모든 물체의 낙하 가속도는 ' + G + '로 같다.',
-      '같은 높이에서 동시에 놓으면 질량과 관계없이 동시에 땅에 닿는다.'),
-     ('감속하는 운동인데 식에 ' + A + '를 (+)로 넣는다.', '처음 운동 방향을 (+)로 정했다면 느려질 때 ' + A + '는 (−)이다.',
-      '부호를 빠뜨리면 정지 거리가 엉뚱하게 나온다.'))}
+def solutions_all(mods):
+    out = f'<h2 class="sec page-break">{marker("sol")}<span class="n">풀이</span>정답과 풀이</h2>'
+    for _, _, _, units in PARTS:
+        for code, title, _, _, mod in units:
+            if mod:
+                out += f'<div class="sol-unit">{code} {title}</div>' + mods[code].SOLUTIONS
+    return out
 
 
-
-{box('ex', '예제 7', '<p class="q">공을 연직 위로 20 m/s의 속력으로 던졌다. (<i>g</i> = 10 m/s², 공기 저항 무시)<br>(1) 공이 최고점에 도달하는 데 걸리는 시간을 구하시오.<br>(2) 던진 위치로부터 최고점의 높이를 구하시오.<br>(3) 던진 순간부터 3초 후 공의 속도를 구하시오.</p>', '연직 위로 던진 공')}
-'''
-
-# ─────────────────────────────────────────────────────────
-sec4 = f'''
-<h2 class="sec page-break"><span class="n">4</span>힘과 뉴턴 운동 법칙</h2>
-{box('core', '핵심 개념', f'''<ul>
-<li><b>힘</b>: 물체의 모양이나 운동 상태(빠르기, 방향)를 변하게 하는 원인. 단위는 N(뉴턴)</li>
-<li><b>알짜힘(합력)</b>: 한 물체에 작용하는 모든 힘을 합한 것</li>
-<li><b>뉴턴 운동 제1법칙(관성 법칙)</b>: 알짜힘이 0이면 정지한 물체는 계속 정지해 있고, 운동하던 물체는 등속 직선 운동을 계속한다.</li>
-<li><b>뉴턴 운동 제2법칙(가속도 법칙)</b>: {F} = {M}{A}. 가속도는 알짜힘에 비례하고 질량에 반비례하며, 방향은 알짜힘의 방향과 같다.</li>
-</ul>''')}
-
-<h3>알짜힘 구하기</h3>
-<p>한 물체에 여러 힘이 작용할 때, 물체의 운동을 결정하는 것은 하나하나의 힘이 아니라 모두 합한 <b>알짜힘</b>이다. 같은 방향의 힘은 더하고, 반대 방향의 힘은 뺀다. 알짜힘이 0인 상태를 <b>힘의 평형</b>이라 한다.</p>
-{fig(f.fig_force_sum(), '한 직선 위에서 작용하는 힘의 합성')}
-
-<h3>관성 법칙 (제1법칙)</h3>
-<p>물체가 자신의 운동 상태를 그대로 유지하려는 성질을 <b>관성</b>이라 한다. 질량이 클수록 관성이 크다. 알짜힘이 0이면 물체는 관성 때문에 정지 상태나 등속 직선 운동을 계속한다.</p>
-{box('analogy', '비유로 이해하기', '<p>마트의 <b>빈 카트</b>는 살짝만 밀어도 잘 출발하고, 잡으면 쉽게 멈춘다. 하지만 물건을 <b>가득 실은 카트</b>는 출발시키기도 어렵고, 한번 움직이면 멈추기도 어렵다. 이처럼 ‘지금 하던 운동을 계속하려는 고집’이 관성이고, 그 고집의 크기를 나타내는 양이 질량이다.</p>')}
-{fig(f.fig_bus(), '버스 안 승객의 관성. 점선은 원래 자세이다.')}
-<p>버스가 갑자기 출발하면 승객의 발은 버스와 함께 앞으로 가지만, 몸은 정지 상태를 유지하려 하므로 뒤로 쏠린다. 갑자기 멈추면 몸은 계속 앞으로 운동하려 하므로 앞으로 쏠린다. 이불을 두드리면 먼지가 떨어지는 것도 같은 까닭이다.</p>
-
-{box('ex', '예제 8', '<p class="q">등속 직선 운동을 하는 물체에 대한 설명으로 옳은 것만을 &lt;보기&gt;에서 있는 대로 고른 것은?</p>'
-     + bogi(['ㄱ. 물체에 작용하는 알짜힘은 0이다.', 'ㄴ. 물체에는 아무런 힘도 작용하지 않는다.', 'ㄷ. 물체의 가속도는 0이다.'], CH5),
-     '관성 법칙')}
-
-<h3>가속도 법칙 (제2법칙)</h3>
-<div class="formula"><span>{A} = {frac(F, M)}</span><span>또는</span><span>{F} = {M}{A}</span></div>
-<p>질량 1 kg인 물체에 1 m/s²의 가속도를 생기게 하는 힘의 크기가 1 N이다(1 N = 1 kg·m/s²). 같은 물체라면 알짜힘이 2배일 때 가속도도 2배가 되고, 같은 힘이라면 질량이 2배일 때 가속도는 {HALF}배가 된다. 여기서 {F}는 하나의 힘이 아니라 <b>알짜힘</b>이라는 점에 주의한다.</p>
-{fig(f.fig_newton2(), '가속도 법칙을 그래프로 나타내기')}
-
-<h3>힘을 그림으로 나타내기</h3>
-<p>문제를 풀 때는 관심 있는 물체 <b>하나만</b> 그리고, 그 물체가 받는 힘을 모두 화살표로 나타낸다. 그다음 방향별로 알짜힘을 구하면 실수가 줄어든다. 물체의 무게(지구가 물체를 당기는 힘)는 <i>W</i> = {M}{G}이다.</p>
-{fig(f.fig_fbd(), '바닥에 놓인 상자가 받는 힘. 수직 방향은 평형이고, 수평 방향의 알짜힘이 가속도를 만든다.')}
-{mis(('물체가 움직이고 있으면 운동 방향으로 힘이 계속 작용하고 있다.', '알짜힘이 0이어도 물체는 등속 직선 운동을 계속할 수 있다.',
-      '힘은 ‘운동’의 원인이 아니라 ‘운동 상태 변화(가속도)’의 원인이다.'),
-     ('등속으로 움직이는 물체에는 아무 힘도 작용하지 않는다.', '여러 힘이 작용하지만 그 합(알짜힘)이 0이다.',
-      '일정한 속력으로 달리는 자동차에도 앞으로 미는 힘과 마찰력·공기 저항이 작용하며, 이 힘들이 평형을 이룬다.'),
-     ('질량과 무게는 같은 것이다.', '질량(kg)은 관성의 크기로 장소에 따라 변하지 않고, 무게(N)는 물체가 받는 중력의 크기로 장소에 따라 달라진다.',
-      '달에서는 질량은 그대로이지만 무게는 지구의 약 ⅙이 된다.'))}
-
-<div class="two-ex">
-{box('ex', '예제 9', '<p class="q">수평면에 놓인 질량 2 kg인 상자를 수평 오른쪽으로 10 N의 힘으로 당겼더니, 상자에 왼쪽으로 4 N의 마찰력이 작용하였다.<br>(1) 상자에 작용하는 알짜힘의 크기와 방향을 구하시오.<br>(2) 상자의 가속도의 크기를 구하시오.</p>', '알짜힘과 가속도')}
-{box('ex', '예제 10', '<p class="q">마찰이 없는 수평면에 정지해 있던 질량 4 kg인 물체에 수평 방향으로 일정한 힘을 작용하였더니, 3초 후 물체의 속력이 6 m/s가 되었다. 물체에 작용한 힘의 크기를 구하시오.</p>', '운동에서 힘 구하기')}
-</div>
-
-'''
-
-# ─────────────────────────────────────────────────────────
-sec5 = f'''
-<h2 class="sec page-break"><span class="n">5</span>운동 법칙의 적용</h2>
-<h3 style="margin-top:0">함께 움직이는 여러 물체</h3>
-{box('core', '핵심 개념', f'''<ul>
-<li>실로 연결되거나 서로 붙어서 함께 움직이는 물체들은 <b>가속도의 크기가 같다.</b></li>
-<li>① <b>전체를 한 물체로 보기</b>: (밖에서 작용하는 알짜힘) = (전체 질량) × {A} → 가속도를 구한다.</li>
-<li>② <b>물체 하나만 떼어 보기</b>: (그 물체가 받는 알짜힘) = (그 물체의 질량) × {A} → 실이 당기는 힘(장력)이나 물체끼리 미는 힘을 구한다.</li>
-</ul>''')}
-{fig(f.fig_together(), '붙어서 함께 움직이는 두 물체를 푸는 두 단계')}
-{fig(f.fig_pulley('A', '', forces=True), '도르래로 연결된 두 물체가 받는 힘. 실은 A와 B를 같은 크기의 힘 <i>T</i>로 당긴다.')}
-<p>도르래로 연결된 두 물체를 한 덩어리로 보면, 실이 당기는 힘 <i>T</i>는 덩어리 안에서 주고받는 힘이므로 서로 상쇄된다. 전체를 움직이는 힘은 B의 무게 <i>m</i><sub>B</sub><i>g</i>뿐이므로 다음과 같다.</p>
-<div class="formula"><span>{A} = {frac('<i>m</i><sub>B</sub><i>g</i>', '<i>m</i><sub>A</sub> + <i>m</i><sub>B</sub>')}</span><span>A만 보면 &nbsp;<i>T</i> = <i>m</i><sub>A</sub>{A}</span></div>
-{mis(('앞 물체를 미는 힘이 그대로 뒤 물체에도 전달된다.', '미는 힘은 두 물체 전체를 가속시키는 데 쓰인다.',
-      '뒤 물체(B)가 받는 힘은 B 혼자 가속되는 데 필요한 만큼, 즉 <i>m</i><sub>B</sub><i>a</i>뿐이다.'),
-     ('도르래에 매달린 물체의 실의 장력은 그 물체의 무게와 같다.', 'B가 가속 운동을 하는 동안에는 장력이 B의 무게보다 작다.',
-      'B에 대해 <i>m</i><sub>B</sub><i>g</i> − <i>T</i> = <i>m</i><sub>B</sub><i>a</i>이므로 <i>T</i> &lt; <i>m</i><sub>B</sub><i>g</i>이다. 장력과 무게가 같은 것은 B가 정지해 있거나 등속으로 움직일 때뿐이다.'))}
-
-{box('ex', '예제 11', f'''<p class="q">마찰이 없는 수평면에 붙어 있는 물체 A, B를 그림과 같이 15 N의 힘으로 밀었다.</p>
-<figure>{f.fig_blocks([('A', '2 kg', 64, 50, f.LBLUE), ('B', '3 kg', 90, 62, f.LORANGE)], '15 N')}</figure>
-<p class="q">(1) 물체의 가속도의 크기를 구하시오.<br>(2) A가 B를 미는 힘의 크기를 구하시오.</p>''', '접촉한 두 물체')}
-{box('ex', '예제 12', f'''<p class="q">그림과 같이 마찰이 없는 수평면 위의 물체 A와 실에 매달린 물체 B를 도르래로 연결한 뒤 가만히 놓았다. (<i>g</i> = 10 m/s², 실의 질량과 도르래의 마찰은 무시)</p>
-<figure>{f.fig_pulley('A (3 kg)', '2 kg')}</figure>
-<p class="q">(1) 물체의 가속도의 크기를 구하시오.<br>(2) 실이 A를 당기는 힘의 크기를 구하시오.</p>''', '도르래로 연결된 물체')}
-
-<h3>교통안전과 운동 법칙</h3>
-{box('core', '핵심 개념', f'''<ul>
-<li><b>정지 거리</b> = 반응 거리 + 제동 거리</li>
-<li><b>반응 거리</b>: 위험을 보고 브레이크를 밟기까지(반응 시간) 처음 속력 그대로 달린 거리 = {V} × (반응 시간) → <b>속력에 비례</b></li>
-<li><b>제동 거리</b>: 브레이크를 밟은 뒤 멈출 때까지 달린 거리 = {frac(V + '²', '2' + A)} (식 ③에서 {V} = 0) → <b>속력의 제곱에 비례</b></li>
-</ul>''')}
-{fig(f.fig_stopping(), '속력이 2배, 3배가 되면 반응 거리는 2배, 3배이지만 제동 거리는 4배, 9배가 된다.')}
-<p>과속이 위험한 까닭은 제동 거리가 속력의 제곱에 비례해 빠르게 늘어나기 때문이다. 졸음운전, 음주 운전, 운전 중 휴대 전화 사용은 <b>반응 시간</b>을 늘려 반응 거리를 키우고, 빗길이나 눈길에서는 마찰이 작아 감속하는 가속도가 작아지므로 <b>제동 거리</b>가 길어진다.</p>
-<p>자동차가 갑자기 멈추면 탑승자의 몸은 관성 때문에 계속 앞으로 움직이려 한다. <b>안전띠</b>는 몸에 뒤쪽으로 힘을 작용하여 탑승자가 자동차와 함께 멈추도록 돕는다.</p>
-{mis(('속력이 2배가 되면 멈추는 데 필요한 거리도 2배이다.', '제동 거리는 속력의 제곱에 비례하므로 4배가 된다.',
-      '반응 거리까지 더한 정지 거리는 2배보다 훨씬 크게 늘어난다.'))}
-{box('ex', '예제 13', '<p class="q">20 m/s로 달리던 자동차의 운전자가 위험을 보고 0.5초 뒤에 브레이크를 밟았다. 브레이크를 밟은 뒤 자동차는 크기가 5 m/s²인 일정한 가속도로 감속하였다.<br>(1) 반응 거리를 구하시오.<br>(2) 제동 거리를 구하시오.<br>(3) 정지 거리를 구하시오.<br>(4) 같은 조건에서 처음 속력이 30 m/s라면 정지 거리는 몇 m인가?</p>', '정지 거리 계산')}
-'''
-
-# ─────────────────────────────────────────────────────────
-def prob(n, kind, body):
-    return f'<div class="prob"><span class="num">{n}</span><span class="kind">{kind}</span> {body}</div>'
-
-
-review = f'''
-<h2 class="sec page-break"><span class="n">✓</span>단원 마무리 문제</h2>
-<p class="small">내신 시험 형식으로 구성했다. <i>g</i> = 10 m/s²이고, 공기 저항과 실의 질량은 무시한다.</p>
-{prob(1, '개념', '공을 연직 위로 던졌다. 이 공의 운동에 대한 설명으로 옳은 것만을 &lt;보기&gt;에서 있는 대로 고른 것은?'
-      + bogi(['ㄱ. 최고점에서 공의 속도는 0이다.', 'ㄴ. 최고점에서 공의 가속도는 0이다.', 'ㄷ. 올라가는 동안과 내려오는 동안 가속도의 방향은 같다.'],
-             ['① ㄱ', '② ㄴ', '③ ㄷ', '④ ㄱ, ㄷ', '⑤ ㄴ, ㄷ']))}
-{prob(2, '그래프', f'''그림은 직선 위에서 운동하는 물체의 속도를 시간에 따라 나타낸 것이다. 이에 대한 설명으로 옳은 것만을 &lt;보기&gt;에서 있는 대로 고른 것은?
-<figure>{f.fig_q2()}</figure>'''
-      + bogi(['ㄱ. 가속도의 크기는 2 m/s²이다.', 'ㄴ. 4초일 때 운동 방향이 바뀐다.', 'ㄷ. 0~6초 동안 이동 거리는 12 m이다.'],
-             ['① ㄱ', '② ㄱ, ㄴ', '③ ㄱ, ㄷ', '④ ㄴ, ㄷ', '⑤ ㄱ, ㄴ, ㄷ']))}
-{prob(3, '계산', '정지 상태에서 출발하여 등가속도 직선 운동을 하는 물체가 처음 2초 동안 4 m를 이동하였다.<br>(1) 물체의 가속도의 크기를 구하시오.<br>(2) 출발 후 4초 동안 이동한 거리를 구하시오.<br>(3) 출발 후 3초부터 4초까지 1초 동안 이동한 거리를 구하시오.')}
-{prob(4, '그래프 · 계산', f'''마찰이 없는 수평면에 정지해 있던 질량 2 kg인 물체에 수평 방향으로 힘 <i>F</i>를 작용하였다. 그림은 <i>F</i>를 시간에 따라 나타낸 것으로, (+)는 처음 힘의 방향이다.
-<figure>{f.fig_q4()}</figure>
-(1) 0~2초 동안 물체의 가속도의 크기를 구하시오.<br>(2) 2초일 때 물체의 속력을 구하시오.<br>(3) 2~4초 동안 물체는 어떤 운동을 하는지 쓰시오.<br>(4) 6초일 때 물체의 속력을 구하시오.''')}
-{prob(5, '연결된 물체', f'''그림과 같이 마찰이 없는 수평면 위의 물체 A와 실에 매달린 물체 B를 도르래로 연결한 뒤 가만히 놓았다. 이에 대한 설명으로 옳은 것만을 &lt;보기&gt;에서 있는 대로 고른 것은?
-<figure>{f.fig_pulley('A (4 kg)', '1 kg')}</figure>'''
-      + bogi(['ㄱ. 물체의 가속도의 크기는 2 m/s²이다.', 'ㄴ. 실이 A를 당기는 힘의 크기는 10 N이다.', 'ㄷ. 놓은 후 2초 동안 B가 내려간 거리는 4 m이다.'], CH5))}
-{prob(6, '서술형', '달리던 버스가 갑자기 멈추면 서 있던 승객의 몸이 앞으로 쏠린다. 그 까닭을 ‘관성’이라는 낱말을 넣어 서술하시오.<div style="height:16mm"></div>')}
-{prob(7, '교통안전', '20 m/s로 달리던 자동차의 운전자가 위험을 보고 1초 뒤에 브레이크를 밟았고, 자동차는 크기가 5 m/s²인 일정한 가속도로 감속하여 멈췄다.<br>(1) 정지 거리를 구하시오.<br>(2) 운전자가 휴대 전화를 보느라 반응 시간이 2초로 늘어났다면, 정지 거리는 몇 m 늘어나는가?')}
-{prob(8, '접촉한 물체', f'''마찰이 없는 수평면에 붙어 있는 물체 A, B, C를 그림과 같이 12 N의 힘으로 밀었다.
-<figure>{f.fig_blocks([('A', '1 kg', 50, 40, f.LBLUE), ('B', '2 kg', 66, 50, f.LORANGE), ('C', '3 kg', 84, 60, f.LGREEN)], '12 N')}</figure>
-(1) 물체의 가속도의 크기를 구하시오.<br>(2) B가 C를 미는 힘의 크기를 구하시오.<br>(3) A가 B를 미는 힘의 크기를 구하시오.''')}
-'''
-
-# ─────────────────────────────────────────────────────────
-def sol(name, ans, body):
-    return f'<div class="sol"><span class="head">{name}</span><span class="ans">{ans}</span><div>{body}</div></div>'
-
-
-solutions = f'''
-<h2 class="sec page-break"><span class="n">풀이</span>정답과 풀이</h2>
-<div class="sol-group">본문 예제</div>
-{sol('예제 1', '(1) 50 m, 동쪽 30 m &nbsp;(2) 1 m/s, 동쪽 0.6 m/s',
-     '(1) 이동 거리는 지나간 길이를 모두 더한다: 40 m + 10 m = 50 m. 변위는 동쪽을 (+)로 정하면 (+40 m) + (−10 m) = +30 m, 즉 동쪽으로 30 m이다.<br>'
-     '(2) 평균 속력 = 50 m ÷ 50 s = 1 m/s, 평균 속도 = 30 m ÷ 50 s = 0.6 m/s (동쪽).<br>'
-     '<span class="tip">TIP 이동 거리는 ‘더하기만’, 변위는 ‘방향을 생각해 더하고 빼기’.</span>')}
-{sol('예제 2', '크기 2 m/s², 서쪽',
-     '동쪽을 (+)로 정하면 <i>a</i> = (2 − 10) ÷ 4 = −2 m/s²이다. (−)이므로 가속도의 방향은 서쪽, 즉 운동 방향과 반대이다. 속도와 가속도의 방향이 반대이므로 느려진다.')}
-{sol('예제 3', '(1) 3 m/s² &nbsp;(2) −3 m/s² &nbsp;(3) 36 m &nbsp;(4) 4.5 m/s',
-     '(1) 기울기 = 6 ÷ 2 = 3 m/s².<br>(2) 기울기 = (0 − 6) ÷ 2 = −3 m/s². 운동 반대 방향으로 크기 3 m/s²이다.<br>'
-     '(3) 그래프 아래 넓이 = ½ × 2 × 6 + 4 × 6 + ½ × 2 × 6 = 6 + 24 + 6 = 36 m. (사다리꼴 공식으로 (8 + 4) × 6 ÷ 2 = 36 m로 구해도 된다.)<br>'
-     '(4) 평균 속도 = 변위 ÷ 시간 = 36 ÷ 8 = 4.5 m/s.')}
-{sol('예제 4', '(1) 4 m/s &nbsp;(2) 정지 &nbsp;(3) −4 m/s &nbsp;(4) 16 m, 0',
-     '(1) 기울기 = 8 ÷ 2 = 4 m/s.<br>(2) 위치가 8 m로 변하지 않으므로 정지해 있다(속도 0).<br>'
-     '(3) 기울기 = (0 − 8) ÷ 2 = −4 m/s. 처음과 반대 방향으로 4 m/s의 속력으로 움직인다.<br>'
-     '(4) 8 m를 갔다가 8 m를 되돌아왔으므로 이동 거리는 16 m, 출발점으로 돌아왔으므로 변위는 0이다.')}
-{sol('예제 5', '(1) 10 m/s &nbsp;(2) 25 m',
-     '<i>v</i><sub>0</sub> = 0, <i>a</i> = 2 m/s², <i>t</i> = 5 s.<br>(1) 식 ①: <i>v</i> = 0 + 2 × 5 = 10 m/s.<br>'
-     '(2) 식 ②: <i>s</i> = 0 + ½ × 2 × 5² = 25 m. (검산: 평균 속도 (0 + 10) ÷ 2 = 5 m/s × 5 s = 25 m)')}
-{sol('예제 6', '(1) −5 m/s² (운동 반대 방향으로 5 m/s²) &nbsp;(2) 4초',
-     '<i>v</i><sub>0</sub> = 20 m/s, <i>v</i> = 0, <i>s</i> = 40 m이고 시간이 없으므로 식 ③을 쓴다.<br>'
-     '(1) 0² − 20² = 2 × <i>a</i> × 40 → <i>a</i> = −400 ÷ 80 = −5 m/s².<br>(2) 식 ①: 0 = 20 + (−5) × <i>t</i> → <i>t</i> = 4 s.')}
-{sol('예제 7', '(1) 2초 &nbsp;(2) 20 m &nbsp;(3) 아래 방향 10 m/s',
-     '위쪽을 (+)로 정하면 <i>v</i><sub>0</sub> = 20 m/s, <i>a</i> = −10 m/s².<br>'
-     '(1) 최고점에서 <i>v</i> = 0: 0 = 20 − 10<i>t</i> → <i>t</i> = 2 s.<br>'
-     '(2) 식 ③: 0² − 20² = 2 × (−10) × <i>s</i> → <i>s</i> = 20 m.<br>'
-     '(3) <i>v</i> = 20 − 10 × 3 = −10 m/s. (−)이므로 아래 방향으로 10 m/s, 즉 내려오는 중이다. 그림 7에서 3초일 때와 같다.')}
-{sol('예제 8', '③',
-     'ㄱ. 등속 직선 운동은 가속도가 0이므로 <i>F</i> = <i>ma</i> = 0이다. (○)<br>'
-     'ㄴ. 힘이 없는 것이 아니라 작용하는 힘들의 합이 0이다. (×)<br>ㄷ. 속도가 일정하므로 가속도는 0이다. (○)')}
-{sol('예제 9', '(1) 오른쪽으로 6 N &nbsp;(2) 3 m/s²',
-     '(1) 수직 방향은 무게와 바닥이 떠받치는 힘이 평형이다. 수평 방향: 10 N − 4 N = 6 N (오른쪽).<br>'
-     '(2) <i>a</i> = <i>F</i> ÷ <i>m</i> = 6 ÷ 2 = 3 m/s².<br><span class="tip">TIP 가속도 법칙의 <i>F</i>에는 당기는 힘 10 N이 아니라 알짜힘 6 N을 넣는다.</span>')}
-{sol('예제 10', '8 N',
-     '가속도 <i>a</i> = (6 − 0) ÷ 3 = 2 m/s². 가속도 법칙: <i>F</i> = <i>ma</i> = 4 × 2 = 8 N.')}
-{sol('예제 11', '(1) 3 m/s² &nbsp;(2) 9 N',
-     '(1) 전체(5 kg)로 보면: 15 = (2 + 3) × <i>a</i> → <i>a</i> = 3 m/s².<br>'
-     '(2) B만 보면: B를 움직이는 힘은 A가 미는 힘뿐이므로 <i>f</i> = 3 × 3 = 9 N.<br>'
-     '<span class="tip">검산: A가 받는 알짜힘은 15 − 9 = 6 N = 2 kg × 3 m/s². 15 N이 그대로 B에 전달되지 않는다.</span>')}
-{sol('예제 12', '(1) 4 m/s² &nbsp;(2) 12 N',
-     '(1) 전체(5 kg)를 움직이는 힘은 B의 무게 2 × 10 = 20 N이다. <i>a</i> = 20 ÷ 5 = 4 m/s².<br>'
-     '(2) A만 보면 A를 움직이는 힘은 실이 당기는 힘뿐이므로 <i>T</i> = 3 × 4 = 12 N.<br>'
-     '<span class="tip">검산(B만): 20 − 12 = 8 N = 2 kg × 4 m/s². 장력(12 N)은 B의 무게(20 N)보다 작다.</span>')}
-{sol('예제 13', '(1) 10 m &nbsp;(2) 40 m &nbsp;(3) 50 m &nbsp;(4) 105 m',
-     '(1) 반응 거리 = 20 × 0.5 = 10 m.<br>(2) 식 ③: 0² − 20² = 2 × (−5) × <i>s</i> → <i>s</i> = 40 m.<br>(3) 10 + 40 = 50 m.<br>'
-     '(4) 반응 거리 30 × 0.5 = 15 m, 제동 거리 30² ÷ (2 × 5) = 90 m → 정지 거리 105 m. 속력은 1.5배인데 정지 거리는 2배가 넘게 늘었다.')}
-
-<div class="sol-group">단원 마무리 문제</div>
-{sol('1', '④',
-     'ㄱ. 최고점에서 순간적으로 멈추므로 속도는 0이다. (○)<br>ㄴ. 최고점에서도 중력이 작용하므로 가속도는 아래 방향으로 <i>g</i>이다. (×)<br>'
-     'ㄷ. 올라갈 때도 내려올 때도 가속도는 아래 방향으로 <i>g</i>이다. (○)')}
-{sol('2', '②',
-     'ㄱ. 기울기 = (−4 − 8) ÷ 6 = −2 m/s²이므로 크기는 2 m/s²이다. (○)<br>'
-     'ㄴ. 4초일 때 속도의 부호가 (+)에서 (−)로 바뀌므로 운동 방향이 바뀐다. (○)<br>'
-     'ㄷ. 0~4초 넓이 ½ × 4 × 8 = 16 m, 4~6초 넓이 ½ × 2 × 4 = 4 m. 이동 거리는 16 + 4 = 20 m이다. 12 m는 변위의 크기이다. (×)')}
-{sol('3', '(1) 2 m/s² &nbsp;(2) 16 m &nbsp;(3) 7 m',
-     '(1) <i>s</i> = ½<i>at</i>²: 4 = ½ × <i>a</i> × 2² → <i>a</i> = 2 m/s².<br>(2) <i>s</i> = ½ × 2 × 4² = 16 m.<br>'
-     '(3) 3초 동안 ½ × 2 × 3² = 9 m를 갔으므로 3~4초 동안은 16 − 9 = 7 m.<br>'
-     '<span class="tip">TIP 정지에서 출발한 등가속도 운동은 1초마다 가는 거리가 1 : 3 : 5 : 7 …로 늘어난다.</span>')}
-{sol('4', '(1) 2 m/s² &nbsp;(2) 4 m/s &nbsp;(3) 등속 직선 운동 &nbsp;(4) 2 m/s',
-     f'''(1) <i>a</i> = 4 ÷ 2 = 2 m/s².<br>(2) <i>v</i> = 0 + 2 × 2 = 4 m/s.<br>
-     (3) 힘이 0이므로 관성 법칙에 따라 4 m/s로 등속 직선 운동을 한다.<br>
-     (4) 반대 방향의 힘 2 N → <i>a</i> = −2 ÷ 2 = −1 m/s². <i>v</i> = 4 + (−1) × 2 = 2 m/s.
-     <figure style="margin:1mm 0">{f.fig_sol_q4()}<figcaption>물체의 속도–시간 그래프</figcaption></figure>''')}
-{sol('5', '③',
-     'ㄱ. 전체 5 kg을 B의 무게 1 × 10 = 10 N이 움직이므로 <i>a</i> = 10 ÷ 5 = 2 m/s². (○)<br>'
-     'ㄴ. A만 보면 <i>T</i> = 4 × 2 = 8 N이다. 10 N은 B의 무게이다. (×)<br>ㄷ. <i>s</i> = ½ × 2 × 2² = 4 m. (○)')}
-{sol('6', '예시 답안',
-     '버스가 갑자기 멈춰도 승객의 몸은 <b>관성</b> 때문에 원래의 운동 상태(앞으로 움직이던 상태)를 계속 유지하려고 하므로 앞으로 쏠린다.<br>'
-     '<span class="tip">채점 기준: ‘관성’과 ‘운동 상태를 유지하려 한다’는 내용이 모두 있으면 정답.</span>')}
-{sol('7', '(1) 60 m &nbsp;(2) 20 m',
-     '(1) 반응 거리 20 × 1 = 20 m, 제동 거리 20² ÷ (2 × 5) = 40 m → 정지 거리 60 m.<br>'
-     '(2) 반응 거리가 20 × 2 = 40 m가 되어 정지 거리는 80 m이다. 제동 거리는 그대로이므로 20 m 늘어난다.')}
-{sol('8', '(1) 2 m/s² &nbsp;(2) 6 N &nbsp;(3) 10 N',
-     '(1) 전체 6 kg: 12 = 6 × <i>a</i> → <i>a</i> = 2 m/s².<br>(2) C만 보면: 3 × 2 = 6 N.<br>'
-     '(3) B와 C를 한 덩어리(5 kg)로 보면: 5 × 2 = 10 N.<br>'
-     '<span class="tip">TIP 미는 힘은 뒤로 갈수록 작아진다(12 N → 10 N → 6 N). 각 힘은 ‘그 뒤에 있는 물체 전체’를 가속시킨다.</span>')}
-'''
-
-
-def page(title, body, extra_class=''):
-    return f'''<!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>{title}</title>
-<link rel="stylesheet" href="../style.css"></head>
-<body class="{extra_class}">{body}</body></html>'''
-
-
-cover = f'''
+def cover():
+    parts = ''.join(f'<li><b>{roman}</b><div><div class="pt">{ptitle}</div>'
+                    f'<div class="pu">{" · ".join(t for _, t, _, _, _ in units)}</div></div></li>'
+                    for roman, ptitle, _, units in PARTS)
+    return f'''
 <div class="cover">
   <div class="kicker">2022 개정 교육과정 · 고등학교 물리학</div>
   <h1>물리학 개념 자습서</h1>
-  <div class="sub">Ⅰ. 힘과 에너지 — 샘플 단원 「힘과 운동」</div>
-  <div class="art">{f.cover_art()}</div>
+  <div class="sub">성취기준 순서대로 배우는 개념 · 그림 · 예제</div>
+  <div class="art">{draw.cover_art()}</div>
   <ul class="feat">
     <li>핵심 개념 요약</li><li>그림으로 보는 설명</li>
     <li>개념마다 바로 푸는 예제</li><li>오개념 바로잡기</li>
     <li>내신형 단원 마무리 문제</li><li>책 맨 뒤 정답과 풀이</li>
   </ul>
-  <div class="toc"><div class="h">차례</div><ol>
-    <li><b>1</b>운동을 나타내는 방법</li><li><b>4</b>힘과 뉴턴 운동 법칙</li>
-    <li><b>2</b>운동 그래프 읽기</li><li><b>5</b>운동 법칙의 적용</li>
-    <li><b>3</b>등가속도 직선 운동</li><li><b>✓</b>단원 마무리 문제 · 정답과 풀이</li>
-  </ol></div>
+  <div class="toc"><div class="h">대단원</div><ol class="parts">{parts}</ol></div>
   <div class="foot">과외 수업용 · 내신 대비 · 통합과학을 마친 고등학생 대상</div>
 </div>'''
 
 
+def page(title, body):
+    return f'''<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>{title}</title>
+<link rel="stylesheet" href="../style.css"></head>
+<body>{body}</body></html>'''
+
+
 def main():
     OUT.mkdir(exist_ok=True)
-    body = intro + sec1 + sec2 + sec3 + sec4 + sec5 + review + solutions
-    (OUT / 'body.html').write_text(page('물리학 · 힘과 운동', body), encoding='utf-8')
-    (OUT / 'cover.html').write_text(page('표지', cover), encoding='utf-8')
-    print('wrote', OUT / 'body.html', OUT / 'cover.html')
+    pages_file = OUT / 'pages.json'
+    pages = json.loads(pages_file.read_text()) if pages_file.exists() else {}
+    mods = load_units()
+    body = how_to_use() + toc(pages)
+    for roman, ptitle, intro, units in PARTS:
+        done = [u for u in units if u[4]]
+        if not done:
+            continue
+        body += part_open(roman, ptitle, intro, units)
+        for code, *_ in done:
+            body += mods[code].BODY
+    body += solutions_all(mods)
+    (OUT / 'body.html').write_text(page('물리학 개념 자습서', body), encoding='utf-8')
+    (OUT / 'cover.html').write_text(page('표지', cover()), encoding='utf-8')
+    print('wrote build/body.html | units:', ', '.join(mods))
 
 
 if __name__ == '__main__':

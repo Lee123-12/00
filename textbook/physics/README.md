@@ -1,27 +1,41 @@
 # 물리학 개념 자습서 (2022 개정 교육과정 · 물리학)
 
-과외 수업용 물리학 자습서의 소스입니다. 지금은 샘플 단원 「힘과 운동」만 들어 있습니다.
+과외 수업용 물리학 자습서의 소스입니다. 목차는 2022 개정 교육과정 물리학 성취기준 18개의 순서를 그대로 따릅니다
+(단원 번호 = 성취기준 순서). 만들어진 단원만 본문에 들어가고, 나머지는 차례에 「제작 예정」으로 표시됩니다.
 
 | 파일 | 내용 |
 | --- | --- |
-| `build.py` | 본문, 예제, 단원 마무리 문제, 정답과 풀이 (HTML 생성) |
-| `figures.py` | 모든 그림 (코드로 그린 SVG) |
-| `style.css` | A4 인쇄용 스타일 (상자 색, 글꼴 등) |
+| `curriculum.py` | 대단원 3개와 단원 18개의 이름, 성취기준 원문, 단원 모듈 연결 |
+| `units/uX_Y.py` | 단원 하나의 본문, 예제, 단원 마무리 문제, 풀이 (`BODY`, `SOLUTIONS`) |
+| `units/fig_uX_Y.py` | 그 단원의 그림 (코드로 그린 SVG) |
+| `draw.py` | 모든 단원이 함께 쓰는 그림 도구 (화살표, 치수선, 원호 화살표, 받침점, 그래프 등) |
+| `common.py` | 상자(핵심 개념, 비유, 오개념, 예제), 보기, 문제, 그림 번호 등 본문 도구 |
+| `build.py` | 표지, 이 책의 구성, 차례, 대단원 표지, 단원들, 정답과 풀이를 한 권의 HTML로 묶음 |
+| `pages.py` | 1차 PDF에서 단원 시작 쪽을 찾아 `build/pages.json`에 기록 (차례의 쪽 번호용) |
 | `render.js` | 표지와 본문을 PDF로 출력해 한 권으로 합침 |
+| `style.css` | A4 인쇄용 스타일 |
 
 ## PDF 만들기
 
 ```bash
-python3 build.py && node render.js   # → out/physics-sample-force-and-motion.pdf
+./make.sh                 # → out/physics.pdf (차례 쪽 번호를 위해 두 번 출력)
 ```
 
-필요한 것: Python 3, Node.js + Playwright(Chromium), `pdfunite`(poppler-utils),
+필요한 것: Python 3, Node.js + Playwright(Chromium), `pdfunite`·`pdftotext`(poppler-utils),
 한글 글꼴 Noto Sans CJK KR (`apt-get install fonts-noto-cjk`).
+
+## 새 단원 넣기
+
+1. `units/uX_Y.py`와 `units/fig_uX_Y.py`를 만든다. 본문은 `unit_open(code, goals, concept_map)`으로 시작하고
+   `BODY`와 `SOLUTIONS`를 내보낸다.
+2. `curriculum.py`에서 그 단원의 모듈 이름(`None` 자리)을 `'uX_Y'`로 바꾼다.
+3. `./make.sh`
 
 ## 구성 원칙
 
 - 개념마다: 핵심 개념 요약 → 그림 설명 → (필요할 때만) 비유 → 오개념 바로잡기 → 예제
-- 예제는 개념을 배운 자리에 두고, 풀이는 모두 책 맨 뒤 「정답과 풀이」에 모은다.
-- 그림 속 화살표 색: 파랑 = 속도, 초록 = 가속도, 빨강 = 힘, 보라 = 변위
+- 예제는 개념을 배운 자리에 두고, 풀이는 모두 책 맨 뒤 「정답과 풀이」에 단원별로 모은다.
+- 단원 끝에는 내신형 「단원 마무리 문제」(보기 ㄱ·ㄴ·ㄷ, 계산, 서술형)를 둔다.
+- 그림 속 색: 빨강 = 힘, 파랑 = 속도, 초록 = 가속도, 보라 = 변위·회전 방향, 검은 점 = 무게중심
 - 내용과 문제는 2022 개정 교육과정 성취기준을 참고해 새로 작성했다. 교과서나 문제집 문장을 옮기지 않는다.
 - 수준: 통합과학 2~3등급 학생, 내신 대비. 계산은 g = 10 m/s².
