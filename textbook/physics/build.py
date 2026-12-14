@@ -21,7 +21,7 @@ OUT = HERE / 'build'
 
 # 숫자와 단위 사이(1000 J, 6 m/s, 25 %)에서 줄이 바뀌지 않게 한다.
 # 태그 밖의 글자에만 적용한다. SVG 경로 데이터(예: "0 0 A 5 5")를 건드리지 않기 위해서이다.
-UNITS = r'(?:kJ|kcal|cal|J|kN|N|kg|km|cm|mm|nm|m|s|%|kW|W|°C|K|mA|A|V|Ω|Hz|eV|C)(?![A-Za-z])'
+UNITS = r'(?:kWh|Wh|h|kJ|kcal|cal|J|kN|N|kg|km|cm|mm|nm|m|s|%|kW|W|°C|K|mA|A|V|Ω|Hz|eV|C)(?![A-Za-z])'
 UNIT_GAP = re.compile(r'(?<=[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]) (?=' + UNITS + ')')
 # 10<sup>−19</sup> C 처럼 지수 뒤에 단위가 올 때
 UNIT_AFTER_TAG = re.compile(r'(</sup>|</span>) (?=' + UNITS + ')')
