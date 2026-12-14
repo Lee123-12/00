@@ -143,3 +143,7 @@ h2.sec + .sol-unit { margin-top: 2mm; }
 .cover ol.parts .pt { font-weight: 700; font-size: 11pt; color: #142650; }
 .cover ol.parts .pu { font-size: 9pt; color: #5b6578; margin-top: 0.6mm; }
 .nw { white-space: nowrap; }
+.side { display: flex; gap: 4mm; align-items: center; margin: 2mm 0; break-inside: avoid; }
+.side-fig { flex: none; }
+.side-fig svg { display: block; }
+.side-txt { flex: 1; min-width: 0; }

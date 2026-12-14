@@ -21,12 +21,16 @@ OUT = HERE / 'build'
 
 # 숫자와 단위 사이(1000 J, 6 m/s, 25 %)에서 줄이 바뀌지 않게 한다.
 # 태그 밖의 글자에만 적용한다. SVG 경로 데이터(예: "0 0 A 5 5")를 건드리지 않기 위해서이다.
-UNIT_GAP = re.compile(r'(?<=[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]) (?=(?:kJ|kcal|cal|J|kN|N|kg|km|cm|mm|nm|m|s|%|kW|W|°C|K|mA|A|V|Ω|Hz|eV|C)(?![A-Za-z]))')
+UNITS = r'(?:kJ|kcal|cal|J|kN|N|kg|km|cm|mm|nm|m|s|%|kW|W|°C|K|mA|A|V|Ω|Hz|eV|C)(?![A-Za-z])'
+UNIT_GAP = re.compile(r'(?<=[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]) (?=' + UNITS + ')')
+# 10<sup>−19</sup> C 처럼 지수 뒤에 단위가 올 때
+UNIT_AFTER_TAG = re.compile(r'(</sup>|</span>) (?=' + UNITS + ')')
 
 
 def keep_units(html):
     parts = re.split(r'(<[^>]*>)', html)
     html = ''.join(p if p.startswith('<') else UNIT_GAP.sub('\u00a0', p) for p in parts)
+    html = UNIT_AFTER_TAG.sub('\\1\u00a0', html)
     # '<보기>에서'가 '<'와 '보기>' 사이에서 갈라지지 않게 한다.
     return html.replace('&lt;보기&gt;에서', '<span class="nw">&lt;보기&gt;에서</span>')
 
@@ -46,7 +50,7 @@ def marker(key):
 
 def how_to_use():
     legend = ''.join(f'<span>{draw.legend_arrow(c)} {name}</span>' for c, name in
-                     [(draw.BLUE, '속도'), (draw.GREEN, '가속도'), (draw.RED, '힘'), (draw.PURPLE, '변위 · 회전 방향'), (draw.ORANGE, '운동량')])
+                     [(draw.BLUE, '속도'), (draw.GREEN, '가속도'), (draw.RED, '힘'), (draw.PURPLE, '변위 · 회전 방향'), (draw.ORANGE, '운동량'), (draw.TEAL, '전기장')])
     return f'''
 <div class="unit-head"><div class="no">시작하기 전에</div><h1>이 책의 구성</h1></div>
 <p>이 책은 2022 개정 교육과정 ‘물리학’의 성취기준 18개를 <b>순서 그대로</b> 18개 단원으로 나누어 설명한다. 단원마다 해당 성취기준의 원문을 함께 실었으니, 학교 진도와 맞추어 공부할 수 있다.</p>

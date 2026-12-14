@@ -49,6 +49,11 @@ def two(*boxes):
     return '<div class="two-ex">' + ''.join(boxes) + '</div>'
 
 
+def side(figure, text):
+    """그림을 왼쪽에, 글(보기 등)을 오른쪽에 나란히 놓는다. 문제의 높이를 줄일 때 쓴다."""
+    return f'<div class="side"><div class="side-fig">{figure}</div><div class="side-txt">{text}</div></div>'
+
+
 CH5 = ['① ㄱ', '② ㄴ', '③ ㄱ, ㄷ', '④ ㄴ, ㄷ', '⑤ ㄱ, ㄴ, ㄷ']
 
 # 자주 쓰는 기호

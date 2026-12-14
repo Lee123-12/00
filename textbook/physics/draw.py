@@ -1,12 +1,13 @@
 """물리학 자습서 그림 도구 (SVG). 단원별 그림은 units/ 안의 각 단원 파일에 있다.
 
-화살표 색 약속: 파랑 = 속도, 초록 = 가속도, 빨강 = 힘, 보라 = 변위
+화살표 색 약속: 파랑 = 속도, 초록 = 가속도, 빨강 = 힘, 보라 = 변위, 주황 = 운동량, 청록 = 전기장
 """
 import math
 
 BLUE, RED, GREEN, INK, GRAY, ORANGE, PURPLE = (
     '#3d63b8', '#c63d3d', '#2f8a57', '#1f2430', '#8a94a6', '#d9822b', '#7b4fb3')
 LBLUE, LGREEN, LORANGE, WOOD, MUTED = '#dbe6fb', '#d6efe0', '#fde3c8', '#efe2cf', '#5b6578'
+TEAL = '#14837d'  # 전기장 (Ⅱ 단원)
 SERIF = "Liberation Serif, DejaVu Serif, serif"
 
 
