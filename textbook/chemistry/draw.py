@@ -374,6 +374,19 @@ def chs(f, size=12):
     return out
 
 
+def sci_t(m, e, size=11):
+    """그림 글자 속 m×10^e (size = 그 글자의 크기)"""
+    e = str(e).replace('-', '−')
+    return f'{m}×10<tspan dy="-{size * 0.4:.1f}" font-size="{size * 0.72:.1f}">{e}</tspan><tspan dy="{size * 0.4:.1f}">​</tspan>'
+
+
+def eq_t(f, state='', size=12, coef=''):
+    """그림 글자 속 반응식의 한 항: 계수(초록 굵게) + 화학식 + 상태 기호(작고 흐리게)"""
+    c = f'<tspan fill="{GREEN}" font-weight="700">{coef}</tspan>' if coef else ''
+    s = f'<tspan font-size="{size * 0.66:.1f}" fill="{MUTED}">({state})</tspan>' if state else ''
+    return c + chs(f, size) + s
+
+
 # ── 여러 단원에서 함께 쓰는 그림 ──────────────────────────
 def cover_art():
     """표지: 네 가지 분자 모양"""

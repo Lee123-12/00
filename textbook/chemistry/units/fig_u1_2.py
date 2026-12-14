@@ -10,12 +10,6 @@ MOLE, COUNT, MASS, VOL = GREEN, BLUE, ORANGE, PURPLE
 GAS_BOX = '#f4f8fe'
 
 
-def sci_t(m, e, size=11):
-    """그림 글자 속 m×10^e"""
-    e = str(e).replace('-', '−')
-    return f'{m}×10<tspan dy="-{size * 0.4:.1f}" font-size="{size * 0.72:.1f}">{e}</tspan><tspan dy="{size * 0.4:.1f}">​</tspan>'
-
-
 def concept_map():
     def node_(x, title, subt, color):
         return (rect(x, 10, 118, 56, '#fff', color, 9, 2)
