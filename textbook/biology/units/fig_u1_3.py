@@ -139,7 +139,7 @@ def concept_map():
 def fig_beads():
     """동화 작용과 이화 작용: 작은 분자(구슬)와 큰 분자(구슬 사슬)"""
     b = ''
-    for small, big, y in (('아미노산', '단백질', 30), ('포도당', '글리코젠', 108)):
+    for small, big, y in (('아미노산', '단백질', 30), ('포도당', '글라이코젠', 108)):
         b += _beads(24, y, 4, 7, chain=False) + T(54, y + 26, small, 10.5, INK, weight=700)
         b += _beads(466, y, 8, 7, 2) + T(536, y + 26, big, 10.5, INK, weight=700)
     b += arrow(150, 62, 440, 62, ANA, 3, 10) + T(295, 53, '동화 작용 (합성)', 11.5, ANA, 'middle', 700)
