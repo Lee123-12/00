@@ -27,10 +27,16 @@ UNIT_GAP = re.compile(r'(?<=[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]) (?=' + UNITS + ')'
 UNIT_AFTER_TAG = re.compile(r'(</sup>|</span>) (?=' + UNITS + ')')
 
 
+# '㉡은', 'Ⅰ형', '①에서'처럼 동그라미 글자·로마 숫자와 뒤의 한글 사이에서 줄이 바뀌지 않게 한다(U+2060 단어 결합자).
+CIRC_JOIN = re.compile(r'([\u2160-\u217f\u2460-\u2473\u3260-\u327b])(?=[가-힣])')
+
+
 def keep_units(html):
     parts = re.split(r'(<[^>]*>)', html)
-    html = ''.join(p if p.startswith('<') else UNIT_GAP.sub('\u00a0', p) for p in parts)
+    html = ''.join(p if p.startswith('<') else CIRC_JOIN.sub('\\1\u2060', UNIT_GAP.sub('\u00a0', p)) for p in parts)
     html = UNIT_AFTER_TAG.sub('\\1\u00a0', html)
+    # 풀이의 '(○)', '(×)'가 줄 앞에 홀로 남지 않게 앞 낱말과 붙인다.
+    html = html.replace(' (○)', '\u00a0(○)').replace(' (×)', '\u00a0(×)')
     # '<보기>에서'가 '<'와 '보기>' 사이에서 갈라지지 않게 한다.
     return html.replace('&lt;보기&gt;에서', '<span class="nw">&lt;보기&gt;에서</span>')
 
