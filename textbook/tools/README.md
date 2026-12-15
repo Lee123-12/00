@@ -5,7 +5,11 @@
 ```bash
 python3 fill.py out/physics.pdf 247 258        # 쪽마다 채움 비율, /tmp/chk/pairNN.png(두 쪽씩)
 python3 badbreak.py out/physics.pdf 1 297      # 줄 끝의 = × ÷ →, 숫자와 단위가 갈라진 곳
+node ../tools/blocks.js . Ⅲ-4                   # (책 폴더에서, build.py 뒤) 단원의 블록 위치·높이(px)
 ```
+
+- `blocks.js`: 쪽 본문 높이는 약 994px. 쪽 끝에 남은 높이와 다음 상자·그림 높이를 비교해, 무엇을 몇 px 줄이거나
+  옮기면 빈 곳이 메워지는지 미리 계산한다(화학 Ⅲ-4: 문단 하나 빼고 상자·표를 한두 줄씩 줄여 본문 10쪽 → 9쪽).
 
 - `fill.py`: 0.6 아래인 쪽은 빈 곳이 많다. 단원 본문 마지막 쪽(뒤에 마무리 문제 쪽 나눔)과 마무리 문제 마지막 쪽은 비어도 된다.
 - `badbreak.py`: 가운데 놓은 식(→), 분수(pdftotext가 분자·분모를 다른 줄로 읽음), 그림 속 글자도 걸린다.
