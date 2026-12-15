@@ -160,3 +160,7 @@ table.t tr { break-inside: avoid; }
 .larr { position: relative; display: inline-block; margin: 0 1.5mm; }
 .larr small { position: absolute; left: 50%; top: -0.4em; transform: translateX(-50%); white-space: nowrap; line-height: 1;
   font-size: 7pt; color: #c46a1c; font-weight: 700; }
+
+/* 본고딕의 로마 숫자(Ⅰ, Ⅱ, Ⅲ)는 전각이라 뒤에 빈 곳이 생긴다. 'Ⅰ형', 'Ⅰ~Ⅲ형'처럼 붙여 쓸 때 줄인다. */
+.rn1 { letter-spacing: -0.28em; } .rn2 { letter-spacing: -0.22em; } .rn3 { letter-spacing: -0.08em; }
+table.t.cmp th, table.t.cmp td { padding-top: 0.7mm; padding-bottom: 0.7mm; line-height: 1.3; }
