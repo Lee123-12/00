@@ -155,3 +155,8 @@ h2.sec + .sol-unit { margin-top: 2mm; }
 /* 행 단위로 쪽을 넘겨도 되는 긴 표 (머리행은 다음 쪽에 다시 찍힌다) */
 table.t.split { break-inside: auto; }
 table.t tr { break-inside: avoid; }
+
+/* 위에 조건을 적은 반응 화살표 (예: 빛에너지). 글자는 화살표 위에 띄워 줄 높이를 바꾸지 않는다. */
+.larr { position: relative; display: inline-block; margin: 0 1.5mm; }
+.larr small { position: absolute; left: 50%; top: -0.4em; transform: translateX(-50%); white-space: nowrap; line-height: 1;
+  font-size: 7pt; color: #c46a1c; font-weight: 700; }
