@@ -1,0 +1,157 @@
+/* 생명과학 자습서 공통 스타일 (A4 인쇄용). 여백은 render.js의 PDF 옵션에서 정한다. */
+@page { size: A4; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  font-family: "Noto Sans CJK KR", sans-serif;
+  font-size: 10.3pt; line-height: 1.68; color: #1f2430; margin: 0;
+  word-break: keep-all; overflow-wrap: break-word;
+}
+h1, h2, h3 { line-height: 1.3; margin: 0; }
+ul { margin: 1mm 0; padding-left: 5mm; }
+li { margin: 0.6mm 0; }
+.page-break { break-before: page; }
+.avoid { break-inside: avoid; }
+
+/* 수식 */
+i, .m { font-family: "Liberation Serif", "DejaVu Serif", serif; font-style: italic; font-size: 1.1em; }
+.formula { text-align: center; font-size: 12pt; margin: 2.5mm 0; }
+.formula > span { display: inline-block; margin: 0 4.5mm; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center;
+  line-height: 1.15; margin: 0 0.6mm; font-size: 0.92em; }
+.frac > span:first-child { border-bottom: 0.25mm solid currentColor; padding: 0 1mm; }
+.frac > span:last-child { padding: 0 1mm; }
+sub, sup { font-size: 0.7em; line-height: 0; }
+/* 화학식의 상태 표시 (g), (l), (s), (aq) */
+.st { font-size: 0.78em; color: #5b6578; margin-left: 0.2mm; }
+
+/* 단원 머리 */
+.unit-head { border-left: 3mm solid #3d63b8; padding: 1mm 0 1mm 5mm; margin-bottom: 5mm; }
+.unit-head .no { color: #3d63b8; font-weight: 700; font-size: 10pt; }
+.unit-head h1 { font-size: 21pt; color: #142650; }
+h2.sec { font-size: 15pt; color: #142650; margin: 0 0 3.5mm; padding-bottom: 1.8mm; border-bottom: 0.5mm solid #c9d6f2; }
+h2.sec .n { display: inline-block; background: #3d63b8; color: #fff; border-radius: 1.5mm; padding: 0 2.4mm; margin-right: 2.5mm; font-size: 12.5pt; }
+h3 { font-size: 11.8pt; color: #24386b; margin: 5mm 0 1.5mm; }
+h2.sec, h3 { break-after: avoid; page-break-after: avoid; }
+h3::before { content: "■ "; color: #3d63b8; font-size: 9pt; vertical-align: 1px; }
+p { margin: 1.5mm 0; }
+
+/* 박스 */
+.box { border-radius: 2.5mm; padding: 3mm 4.5mm; margin: 3.5mm 0; break-inside: avoid; }
+.box > .tag { font-weight: 700; font-size: 9.3pt; display: inline-block; margin-bottom: 1mm; border-radius: 1mm; padding: 0.2mm 2.2mm; color: #fff; }
+.box > .title { font-weight: 700; margin-left: 2mm; }
+.core { background: #eef3ff; border: 0.3mm solid #b9cbf3; }
+.core > .tag { background: #3d63b8; }
+.analogy { background: #fff8e6; border: 0.3mm solid #f0d48a; }
+.analogy > .tag { background: #c58a00; }
+.mis { background: #fff2f2; border: 0.3mm solid #f2b8b8; }
+.mis > .tag { background: #c63d3d; }
+.mis .item { margin: 1.8mm 0; }
+.mis .wrong { color: #a33232; font-weight: 700; display: block; }
+.mis .right { color: #1d7a46; font-weight: 700; }
+.ex { background: #ffffff; border: 0.45mm solid #49a36f; }
+.ex > .tag { background: #2f8a57; }
+.ex .q { margin: 1.2mm 0; }
+.steps { background: #f5f7fb; border: 0.3mm solid #c9d2e3; }
+.steps > .tag { background: #5b6578; }
+.goal { background: #f5f7fb; border: 0.3mm solid #c9d2e3; }
+.goal > .tag { background: #5b6578; }
+
+figure { margin: 3.5mm 0; text-align: center; break-inside: avoid; }
+figure svg { max-width: 100%; height: auto; }
+figcaption { font-size: 8.8pt; color: #5b6578; margin-top: 1mm; }
+figcaption b { color: #24386b; }
+svg text { font-family: "Noto Sans CJK KR", sans-serif; }
+.two-ex { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; align-items: stretch; break-inside: avoid; }
+.two-ex > .box { margin: 3.5mm 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; align-items: end; }
+
+table.t { border-collapse: collapse; width: 100%; margin: 2.5mm 0; font-size: 9.6pt; break-inside: avoid; }
+table.t th, table.t td { border: 0.3mm solid #c9d2e3; padding: 1.5mm 2.5mm; text-align: center; }
+table.t th { background: #e6ecf8; color: #24386b; }
+
+.bogi { border: 0.3mm solid #9aa7c2; padding: 1.2mm 4mm 1.5mm; margin: 2mm 0; border-radius: 1mm; }
+.bogi .h { text-align: center; font-size: 8.8pt; color: #5b6578; letter-spacing: 0.3em; }
+.choices { display: flex; gap: 1.2mm 7mm; flex-wrap: wrap; font-size: 9.8pt; margin-top: 1mm; }
+.prob { break-inside: avoid; margin: 0 0 5mm; padding-bottom: 3mm; border-bottom: 0.3mm dashed #c9d2e3; }
+.prob .num { display: inline-block; font-weight: 700; color: #fff; background: #24386b; border-radius: 50%;
+  width: 6.2mm; height: 6.2mm; line-height: 6.2mm; text-align: center; margin-right: 2mm; font-size: 9.5pt; }
+.prob .kind { font-size: 8.5pt; color: #5b6578; border: 0.25mm solid #9aa7c2; border-radius: 1mm; padding: 0 1.5mm; margin-left: 1mm; }
+
+/* 풀이 */
+.sol-group { font-size: 11.5pt; font-weight: 700; color: #24386b; margin: 4mm 0 1mm; break-after: avoid; }
+.sol { break-inside: avoid; border-bottom: 0.3mm dotted #c9d2e3; padding: 2.2mm 0; font-size: 9.8pt; }
+.sol .head { font-weight: 700; color: #2f8a57; }
+.sol .ans { display: inline-block; background: #e8f5ee; color: #1d5e3a; border-radius: 1mm; padding: 0 2mm; font-weight: 700; margin-left: 2mm; }
+.sol .tip { color: #8a5a00; font-size: 9.2pt; }
+.small { font-size: 8.8pt; color: #5b6578; }
+.legend { display: flex; gap: 6mm; flex-wrap: wrap; align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 1.5mm; }
+.sw { display: inline-block; width: 4mm; height: 4mm; border-radius: 1mm; }
+
+/* 표지 (cover.html 전용) */
+.cover { width: 210mm; height: 297mm; padding: 26mm 20mm 18mm; display: flex; flex-direction: column;
+  background: linear-gradient(165deg, #dfe9ff 0%, #f4f7ff 45%, #ffffff 100%); }
+.cover .kicker { font-size: 11pt; color: #3d63b8; font-weight: 700; letter-spacing: 0.06em; }
+.cover h1 { font-size: 38pt; margin-top: 7mm; color: #142650; letter-spacing: -0.01em; }
+.cover .sub { font-size: 16pt; margin-top: 4mm; color: #33405c; font-weight: 700; }
+.cover .art { margin: 16mm 0 10mm; text-align: center; }
+.cover ul.feat { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm 8mm; font-size: 10.5pt; }
+.cover ul.feat li::before { content: "● "; color: #3d63b8; font-size: 8pt; vertical-align: 1px; }
+.cover .foot { margin-top: auto; font-size: 9.5pt; color: #5b6578; border-top: 0.3mm solid #c9d6f2; padding-top: 4mm; }
+.cover .toc { margin-top: 12mm; background: rgba(255,255,255,0.75); border: 0.3mm solid #c9d6f2; border-radius: 3mm; padding: 5mm 7mm; }
+.cover .toc .h { font-weight: 700; color: #142650; font-size: 12pt; margin-bottom: 2mm; }
+.cover .toc ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.6mm 8mm; font-size: 10.5pt; }
+.cover .toc li b { display: inline-block; width: 7mm; color: #3d63b8; }
+
+/* ── 책 전체 구조 ───────────────────────────────────────── */
+/* 쪽수 찾기용 표시. absolute로 두면 쪽 나눔 앞쪽에도 찍히므로 글 흐름 안에 아주 작게 둔다. */
+.marker { font-size: 1px; line-height: 0; color: #fff; }
+.unit-head h1 .code { display: inline-block; background: #142650; color: #fff; border-radius: 1.5mm;
+  padding: 0 2.6mm; margin-right: 3mm; font-size: 16pt; vertical-align: 2px; }
+.goal .std { margin: 2mm 0 0; padding-top: 2mm; border-top: 0.3mm dashed #c9d2e3; font-size: 9.4pt; color: #33405c; }
+.goal .std b { color: #24386b; }
+
+table.toc { width: 100%; border-collapse: collapse; margin-top: 4mm; font-size: 10.5pt; }
+table.toc td { padding: 1.7mm 2mm; border-bottom: 0.3mm dotted #c9d2e3; }
+table.toc tr.part-row td { font-weight: 700; color: #fff; background: #24386b; font-size: 11pt; border-bottom: none; }
+table.toc tr.part-row td.pg { color: #fff; }
+table.toc td.code { width: 12mm; font-weight: 700; color: #3d63b8; }
+table.toc td.std { width: 30mm; color: #8a94a6; font-size: 9pt; }
+table.toc td.pg { width: 18mm; text-align: right; font-weight: 700; color: #24386b; }
+table.toc tr.todo td { color: #a3abbb; }
+table.toc tr.todo td.code, table.toc tr.todo td.pg { color: #a3abbb; font-weight: 400; font-size: 9pt; }
+
+.part { padding-top: 30mm; }
+.part .part-label { font-size: 11pt; font-weight: 700; color: #3d63b8; letter-spacing: 0.3em; }
+.part .part-no { font-size: 54pt; font-weight: 700; color: #3d63b8; line-height: 1.1; font-family: 'Liberation Serif', 'DejaVu Serif', serif; }
+.part h1 { font-size: 30pt; color: #142650; margin: 2mm 0 6mm; }
+.part .part-intro { font-size: 11.5pt; color: #33405c; max-width: 150mm; }
+.part .part-sub { margin: 12mm 0 2mm; font-weight: 700; color: #24386b; }
+table.part-units { width: 100%; border-collapse: collapse; font-size: 10pt; }
+table.part-units td { padding: 2.4mm 2mm; border-top: 0.3mm solid #c9d6f2; vertical-align: top; }
+table.part-units td.code { width: 12mm; font-weight: 700; color: #3d63b8; }
+table.part-units td.title { width: 52mm; font-weight: 700; }
+table.part-units td.stdtext { color: #5b6578; font-size: 9.2pt; }
+table.part-units td.stdtext b { color: #8a94a6; font-weight: 400; }
+
+.sol-unit { break-before: auto; break-after: avoid; margin: 7mm 0 1mm; padding: 1.5mm 3mm; background: #24386b;
+  color: #fff; font-weight: 700; border-radius: 1.5mm; font-size: 11pt; }
+h2.sec + .sol-unit { margin-top: 2mm; }
+
+.cover ol.parts { list-style: none; padding: 0; margin: 0; display: block; }
+.cover ol.parts li { display: flex; gap: 4mm; align-items: baseline; margin: 2.2mm 0; }
+.cover ol.parts li > b { width: 8mm; font-size: 13pt; color: #3d63b8; }
+.cover ol.parts .pt { font-weight: 700; font-size: 11pt; color: #142650; }
+.cover ol.parts .pu { font-size: 9pt; color: #5b6578; margin-top: 0.6mm; }
+.nw { white-space: nowrap; }
+.side { display: flex; gap: 4mm; align-items: center; margin: 2mm 0; break-inside: avoid; }
+.side-fig { flex: none; }
+.side-fig svg { display: block; }
+.side-txt { flex: 1; min-width: 0; }
+
+/* 설명 문단과 식이 쪽 경계에서 갈라지지 않게 한다 */
+.keep { break-inside: avoid; }
+/* 행 단위로 쪽을 넘겨도 되는 긴 표 (머리행은 다음 쪽에 다시 찍힌다) */
+table.t.split { break-inside: auto; }
+table.t tr { break-inside: avoid; }
