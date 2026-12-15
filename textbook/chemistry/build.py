@@ -21,7 +21,7 @@ OUT = HERE / 'build'
 
 # 숫자와 단위 사이(2 mol, 18 g/mol, 0.1 mol/L, 25 °C)에서 줄이 바뀌지 않게 한다.
 # 태그 밖의 글자에만 적용한다. SVG 경로 데이터(예: "0 0 A 5 5")를 건드리지 않기 위해서이다.
-UNITS = r'(?:mol/L|g/mol|mol|mL|L|atm|kPa|Pa|kJ|J|kg|mg|g|°C|K|%|nm|cm|mm|km|m|min|s|h|M|V|A)(?![A-Za-z])'
+UNITS = r'(?:mol/L|g/mol|mmol|mol|mL|L|atm|kPa|Pa|kJ|J|kg|mg|g|°C|K|%|nm|cm|mm|km|m|min|s|h|M|V|A)(?![A-Za-z])'
 UNIT_GAP = re.compile(r'(?<=[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]) (?=' + UNITS + ')')
 # 10<sup>−19</sup> C 처럼 지수 뒤에 단위가 올 때
 UNIT_AFTER_TAG = re.compile(r'(</sup>|</span>) (?=' + UNITS + ')')
