@@ -234,6 +234,9 @@ MITO = ('#fde3c8', '#c46a1c')         # 미토콘드리아 (연주황)
 CHLO = ('#cfeccd', GREEN)             # 엽록체 (연초록)
 WALL = ('#e2edc9', '#6f8f3a')         # 세포벽
 VAC = ('#e6f0fb', '#7f9cc4')          # 액포
+ER = ('#f6dce8', '#b9709a')           # 소포체 (연분홍)
+GOLGI = ('#fbecb0', '#b8901c')        # 골지체 (연노랑)
+RIBO = '#6d5a8c'                      # 리보솜 (진한 점)
 LPURPLE, LRED, LGRAY, LYELLOW = '#ece4f7', '#f9dede', '#eef0f4', '#fff4cc'
 
 
@@ -324,6 +327,45 @@ def chloro(cx, cy, l=36, w=18, rot=0):
             body += rect(f'{x - 3.6:.1f}', f'{-4.5 + j * 3:.1f}', 7.2, 2.2, '#5fae6a', 'none', 0.6, 0)
     body += line(-l * 0.3, 0, l * 0.32, 0, '#5fae6a', 0.8)
     return group(body, cx, cy, 1, rot)
+
+
+def membrane_path(d, fill, stroke, w=5.0):
+    """납작한 주머니(소포체, 골지체): 굵은 진한 선 위에 가는 밝은 선을 겹친다."""
+    return path(d, 'none', stroke, w) + path(d, 'none', fill, w - 2.2)
+
+
+def golgi(cx, cy, w=36, rot=0, n=4):
+    """골지체: 휘어진 납작한 주머니 여러 겹 + 작은 주머니(소낭)"""
+    b = ''
+    for i in range(n):
+        y = (i - (n - 1) / 2) * 5.4
+        ww = w * (1 - 0.1 * abs(i - (n - 1) / 2))
+        b += membrane_path(f'M{-ww / 2:.1f},{y + 3:.1f} Q0,{y - 5:.1f} {ww / 2:.1f},{y + 3:.1f}', GOLGI[0], GOLGI[1], 4.4)
+    for dx, dy in ((-w / 2 - 5, 6), (w / 2 + 5, 7), (w / 2 + 3, -6)):
+        b += circle(dx, dy, 2.6, GOLGI[0], GOLGI[1], 1)
+    return group(b, cx, cy, 1, rot)
+
+
+def er(cx, cy, radii, a0, a1, ribo=True):
+    """소포체: 핵을 둘러싼 겹겹의 막(반지름 radii, 각도 a0~a1). ribo=True면 리보솜이 붙은 거친면 소포체"""
+    b = ''
+    for k, r in enumerate(radii):
+        pts = []
+        for i in range(13):
+            a = math.radians(a0 + (a1 - a0) * i / 12)
+            rr = r + 2.2 * math.sin(i * 1.7 + k)
+            pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+        d = f'M{pts[0][0]:.1f},{pts[0][1]:.1f}' + ''.join(f' L{x:.1f},{y:.1f}' for x, y in pts[1:])
+        b += membrane_path(d, ER[0], ER[1], 4.6)
+        if ribo:
+            for x, y in pts[1::2]:
+                b += circle(x + 2.4 * math.cos(math.atan2(y - cy, x - cx)), y + 2.4 * math.sin(math.atan2(y - cy, x - cx)),
+                            1.1, RIBO, 'none', 0)
+    return b
+
+
+def ribosomes(pts, r=1.3):
+    return ''.join(circle(x, y, r, RIBO, 'none', 0) for x, y in pts)
 
 
 def animal_cell(cx, cy, rx=70, ry=52, seed=2, organelles=True):
