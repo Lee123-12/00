@@ -94,6 +94,11 @@ def sci(m, e):
     return f'<span class="nw">{m}×10<sup>{str(e).replace("-", "−")}</sup></span>'
 
 
+def ten(e):
+    """본문 속 10의 거듭제곱. ten(-10) → 10⁻¹⁰"""
+    return f'<span class="nw">10<sup>{str(e).replace("-", "−")}</sup></span>'
+
+
 ARROWS = {'->': '→', '<=>': '⇌', '<-': '←'}
 
 

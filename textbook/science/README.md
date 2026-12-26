@@ -7,13 +7,15 @@
 | 파일 | 내용 |
 | --- | --- |
 | `books.py` | 두 권의 대단원·중단원·소단원 이름, 성취기준 원문, 소단원 모듈 연결 |
-| `units/sB_P_C_N.py` | 소단원 하나의 본문, 예제, 마무리 문제, 풀이 (`BODY`, `SOLUTIONS`). B = 책, P = 대단원, C = 중단원, N = 소단원 번호 (예: `s1_2_2_2` = 통합과학1 Ⅱ-2-02) |
+| `units/sB_P_C_N.py` | 소단원 하나의 본문, 예제, 마무리 문제, 풀이 (`BODY`, `SOLUTIONS`). B = 책, P = 대단원, C = 중단원(없으면 0), N = 소단원 번호 (예: `s1_2_2_2` = 통합과학1 Ⅱ-2-02, `s1_1_0_1` = 통합과학1 Ⅰ-01) |
 | `units/fig_sB_P_C_N.py` | 그 소단원의 그림 (코드로 그린 SVG) |
 | `draw.py` | 공용 그림 도구: 물리학·화학·생명과학 자습서의 도구를 합치고 전자 껍질 모형을 더했다 |
+| `icons.py` | 여러 소단원에서 되풀이해 쓰는 작은 그림(지구, 해, 은하, 사람, 바이러스, 위성, 태풍 등), 10의 거듭제곱 `p10()`, 간단한 지도 `MapView` |
 | `common.py` | 상자(핵심 개념, 중학교 복습, 비유, 오개념, 예제), 보기, 문제, 풀이, 화학식 `ch()` |
 | `build.py` | 표지, 이 책의 구성, 차례, 대단원 표지, 소단원들, 정답과 풀이를 한 권의 HTML로 묶음 |
 | `pages.py`, `render.js` | 차례의 쪽 번호 찾기, 표지와 본문을 PDF 한 권으로 출력 |
 | `preview.py`, `preview.js` | 한 소단원의 그림만 모아 `build/preview.png`로 찍어 보기 |
+| `check.py` | 한 소단원 점검: 블록 높이, 쪽 나눔, 줄바꿈, id 중복, 쪽 그림(`/tmp/chk/`) |
 
 ## PDF 만들기
 
@@ -22,6 +24,7 @@
 ./make.sh 2                                 # 통합과학2 → out/science2.pdf
 python3 preview.py s1_2_2_2 fig_nacl        # 그림만 미리 보기 (그림 이름을 빼면 모두)
 
+python3 check.py Ⅰ-01                        # 소단원 하나를 한꺼번에 점검 (--fast: 쪽 나눔만, --book 2: 통합과학2)
 node ../tools/blocks.js . Ⅱ-2-02 > /tmp/b.txt && python3 ../tools/pagesim.py /tmp/b.txt   # 쪽 나눔 미리 계산
 python3 ../tools/fill.py out/science1.pdf 1 16      # 쪽마다 채움 비율
 python3 ../tools/badbreak.py out/science1.pdf 1 16  # 나쁜 줄바꿈 찾기

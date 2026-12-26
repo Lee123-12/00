@@ -23,8 +23,8 @@ OUT = HERE / 'build'
 # 숫자와 단위 사이(9.8 m/s², 25 °C, 30 mL)에서 줄이 바뀌지 않게 한다.
 # 태그 밖의 글자에만 적용한다. SVG 경로 데이터(예: "0 0 A 5 5")를 건드리지 않기 위해서이다.
 UNITS = (r'(?:kg·m/s|m/s²|km/h|cm/s|km/s|m/s|N·s|kWh|Wh|kW|MW|GW|W|kJ|J|kcal|cal|kN|N|Hz|MB|GB|TB|mg/L|g/cm³|mol|'
-         r'mL|L|hPa|atm|Pa|kg|mg|μg|g|°C|K|%|ppm|μm|nm|cm|mm|km|m|억|만|년|min|ms|s|h|mV|V|mA|A|Ω)(?![A-Za-z가-힣])')
-UNIT_GAP = re.compile(r'(?<=[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]) (?=' + UNITS + ')')
+         r'mL|L|hPa|atm|Pa|kg|mg|μg|g|°C|K|%|ppm|μm|nm|cm|mm|km|m|min|ms|s|h|mV|V|mA|A|Ω)(?![A-Za-z])')
+UNIT_GAP = re.compile(r'(?<=[0-9⁰¹²³⁴⁵⁶⁷⁸⁹억만조]) (?=' + UNITS + ')')
 # 10<sup>−19</sup> C 처럼 지수 뒤에 단위가 올 때
 UNIT_AFTER_TAG = re.compile(r'(</sup>|</span>) (?=' + UNITS + ')')
 # '㉡은', '①에서', 'Ⅱ단원'처럼 동그라미 글자·로마 숫자와 뒤의 한글 사이에서 줄이 바뀌지 않게 한다(U+2060 단어 결합자).
