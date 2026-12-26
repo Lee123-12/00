@@ -892,6 +892,58 @@ def _throw(cx, cy):
     return b + arrow(cx + x, cy + y + 8, cx + x, cy + y + 34, RED, 2.4)
 
 
+def _old_life(cx, cy):
+    """땅 위의 공룡과 지층 속의 화석"""
+    from fossil import ammonite, sauropod, tree_fern, trilobite
+    b = rect(cx - 60, cy + 12, 120, 20, '#d9c7a4', '#a88f6b', 0, 1) + rect(cx - 60, cy + 32, 120, 30, '#c2a981', '#a88f6b', 0, 1)
+    b += tree_fern(cx + 39, cy + 12, 46) + sauropod(cx - 8, cy + 12, 0.72)
+    return b + ammonite(cx - 17, cy + 22, 0.42, fossil=True) + trilobite(cx + 17, cy + 43, 0.4, rot=70, fossil=True) + ammonite(cx + 30, cy + 23, 0.3, fossil=True, left=True)
+
+
+def _metal_in_acid(cx, cy):
+    """묽은 산에 넣은 금속: 금속이 전자를 잃고, 수소 기체가 생긴다."""
+    from lab import beaker, bubbles
+    b, y = beaker(cx, cy - 30, 82, 70, 0.72, '#cfe6fa')
+    b += rect(cx - 7, cy - 42, 14, 72, '#aeb8c6', '#5b6578', 1.5, 1.4) + bubbles(cx - 21, y + 8, 11, 36, 8, 3) + bubbles(cx + 10, y + 6, 11, 38, 8, 5)
+    return b + ion(cx - 29, cy + 27, 7.5, '+') + ion(cx + 29, cy + 14, 7.5, '+')
+
+
+def _food_web(cx, cy):
+    """풀, 토끼, 새가 함께 사는 풀밭"""
+    from geo import bird, broadleaf, conifer, grass, rabbit
+    from icons import sun
+    b = sun(cx + 28, cy - 32, 8) + path(f'M{cx - 60},{cy + 14} Q{cx - 10},{cy + 2} {cx + 60},{cy + 16} V{cy + 60} H{cx - 60}Z', '#cfe8c0', '#7da46a', 1.2)
+    b += conifer(cx - 36, cy + 15, 42) + broadleaf(cx + 37, cy + 16, 38) + bird(cx - 8, cy - 32, 1.1) + bird(cx - 26, cy - 40, 0.7)
+    b += rabbit(cx - 1, cy + 35, 0.72)
+    return b + ''.join(grass(cx + dx, cy + dy, 1.2) for dx, dy in ((-34, 32), (24, 36), (33, 27), (-19, 43), (12, 46)))
+
+
+def _warm_earth(cx, cy):
+    """더워지는 지구와 온도계"""
+    from icons import earth, thermometer
+    b = ''.join(circle(cx - 10, cy + 3, r, c, 'none', 0) for r, c in ((49, '#fbe3cf'), (42, '#f8cfae')))
+    return b + earth(cx - 10, cy + 3, 34) + thermometer(cx + 36, cy + 26, 58, 0.72, RED, 9)
+
+
+def _wind_and_sun(cx, cy):
+    """풍력 발전기와 태양 전지판"""
+    from icons import sun
+    b = sun(cx - 30, cy - 28, 8.5) + rect(cx - 60, cy + 32, 120, 30, '#cfe3c4', 'none', 0, 0) + line(cx - 60, cy + 32, cx + 60, cy + 32, '#7da46a', 1.6)
+    x, y = cx + 20, cy - 14
+    b += poly([(x - 2.6, cy + 38), (x + 2.6, cy + 38), (x + 1.4, y), (x - 1.4, y)], '#ffffff', '#6b7488', 1.1)
+    for a in (-90, 30, 150):
+        r = math.radians(a + 12)
+        c, d = math.cos(r), math.sin(r)
+        q = [(0, -1.6), (9, -3.6), (31, -0.5), (31, 0.5), (6, 1.6)]
+        b += poly([(round(x + u * c - v * d, 1), round(y + u * d + v * c, 1)) for u, v in q], '#ffffff', '#6b7488', 1.1)
+    b += circle(x, y, 3, '#ffffff', '#6b7488', 1.2)
+    p = [(cx - 44, cy + 34), (cx - 10, cy + 34), (cx - 1, cy + 14), (cx - 35, cy + 14)]
+    b += line(cx - 23, cy + 26, cx - 23, cy + 42, '#6b7488', 2.4) + poly(p, '#3d63b8', '#24386b', 1.2)
+    for k in (1, 2, 3):
+        b += line(cx - 44 + 8.5 * k, cy + 34, cx - 35 + 8.5 * k, cy + 14, '#c6d5f5', 0.9)
+    return b + line(cx - 39.5, cy + 24, cx - 5.5, cy + 24, '#c6d5f5', 0.9)
+
+
 def cover_art(title):
     """표지 그림. 대단원의 주제를 동그란 그림 다섯 개로 보여 준다."""
     r, y = 56, 60
@@ -907,7 +959,12 @@ def cover_art(title):
         b += _emblem(xs[4], y, r, '#fdf6ea', animal_cell(xs[4], y, 49, 42), PURPLE)
         names = ['원소의 형성', '화학 결합', '지구시스템', '역학 시스템', '생명 시스템']
     else:
-        raise NotImplementedError(f'{title}의 표지 그림은 아직 만들지 않았다.')
+        b += _emblem(xs[0], y, r, '#eaf4fb', _old_life(xs[0], y), '#8a6b45')
+        b += _emblem(xs[1], y, r, '#f3f6fd', _metal_in_acid(xs[1], y), BLUE)
+        b += _emblem(xs[2], y, r, '#e6f2fc', _food_web(xs[2], y), GREEN)
+        b += _emblem(xs[3], y, r, '#fdf3ea', _warm_earth(xs[3], y), RED)
+        b += _emblem(xs[4], y, r, '#e6f2fc', _wind_and_sun(xs[4], y), ORANGE)
+        names = ['생물의 진화', '화학 변화', '생태계', '지구 온난화', '신재생 에너지']
     for x, s in zip(xs, names):
         b += T(x, 138, s, 13, INK, weight=700)
     return svg(680, 146, b)

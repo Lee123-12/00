@@ -67,8 +67,14 @@ def how_to_use():
                     [('H', '수소'), ('C', '탄소'), ('N', '질소'), ('O', '산소'), ('Na', '나트륨'), ('Cl', '염소')])
     ions = (f'<span>{draw.legend_ion("+")} 양이온</span><span>{draw.legend_ion("-")} 음이온</span>'
             f'<span>{draw.legend_dot(draw.E_COL)} 전자(회색 점은 안쪽 전자 껍질의 전자)</span>')
-    arrows = ''.join(f'<span>{draw.legend_arrow2(c)} {name}</span>' for c, name in
-                     [(draw.RED, '힘'), (draw.BLUE, '속도, 물질의 이동'), (draw.ORANGE, '에너지의 흐름, 운동량')])
+    arrows = [(draw.RED, '힘'), (draw.BLUE, '속도, 물질의 이동'), (draw.ORANGE, '에너지의 흐름, 운동량')]
+    eras = ''
+    if books.title() == '통합과학2':
+        from fossil import ERA
+        arrows = [(draw.BLUE, '물질의 이동'), (draw.ORANGE, '에너지의 흐름')]
+        eras = '<div class="legend" style="margin-top:1.5mm">' + ''.join(
+            f'<span><span class="sw" style="background:{c}"></span> {name}</span>' for name, (c, _) in ERA.items()) + '</div>'
+    arrows = ''.join(f'<span>{draw.legend_arrow2(c)} {name}</span>' for c, name in arrows)
     n = len(books.units())
     return f'''
 <div class="unit-head"><div class="no">시작하기 전에</div><h1>이 책의 구성</h1></div>
@@ -89,7 +95,7 @@ def how_to_use():
 <div class="legend">{atoms}</div>
 <div class="legend" style="margin-top:1.5mm">{ions}</div>
 <div class="legend" style="margin-top:1.5mm">{arrows}</div>
-<p class="small">원자와 이온의 크기와 색은 실제 모습이 아니라 구별하기 쉽게 정한 약속이다. 화살표의 색은 대체로 위와 같은 뜻으로 쓴다.</p>
+{eras}<p class="small">원자와 이온의 크기와 색은 실제 모습이 아니라 구별하기 쉽게 정한 약속이다. 화살표의 색은 대체로 위와 같은 뜻으로 쓴다.</p>
 <h3>주기율표(1~20번 원소)</h3>
 <figure>{draw.periodic_table()}</figure>
 '''

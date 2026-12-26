@@ -151,7 +151,7 @@ h2.sec + .sol-unit { margin-top: 2mm; }
 
 .cover ol.parts { list-style: none; padding: 0; margin: 0; display: block; }
 .cover ol.parts li { display: flex; gap: 4mm; align-items: baseline; margin: 2.2mm 0; }
-.cover ol.parts li > b { width: 8mm; font-size: 13pt; color: #3d63b8; }
+.cover ol.parts li > b { flex: none; width: 8mm; font-size: 13pt; color: #3d63b8; }
 .cover ol.parts .pt { font-weight: 700; font-size: 11pt; color: #142650; }
 .cover ol.parts .pu { font-size: 9pt; color: #5b6578; margin-top: 0.6mm; }
 .nw { white-space: nowrap; }

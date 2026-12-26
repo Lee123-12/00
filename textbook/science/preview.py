@@ -3,6 +3,7 @@
 
     python3 preview.py s1_2_2_2                 # units/fig_s1_2_2_2.py의 모든 그림
     python3 preview.py s1_2_2_2 fig_nacl       # 고른 그림만
+    python3 preview.py fossil                  # 그림 도구 모듈의 fig_* (도구를 모아 보기)
     → build/preview.html, build/preview.png
 """
 import importlib
@@ -12,7 +13,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-mod = importlib.import_module(f'units.fig_{sys.argv[1]}')
+name = sys.argv[1]
+mod = importlib.import_module(f'units.fig_{name}' if (HERE / 'units' / f'fig_{name}.py').exists() else name)
 names = [n for n in dir(mod) if (n.startswith('fig_') or n == 'concept_map')
          and callable(getattr(mod, n)) and getattr(mod, n).__module__ == mod.__name__]
 if len(sys.argv) > 2:
