@@ -259,3 +259,65 @@ def night_day(r):
     b = earth(0, 0, r * 0.66)
     q = r * 0.66
     return b + path(f'M0,{-q:.1f} A{q:.1f},{q:.1f} 0 0 1 0,{q:.1f} Z', '#16204a', 'none', 0, extra=' fill-opacity="0.72"') + sun(-r * 0.98, -r * 0.2, r * 0.17, False)
+
+
+# ── 측정 도구 ─────────────────────────────────────────────
+def ruler(x, y, w, h, n, big=5, fill='#fbe7b5', stroke='#a8812f', top=True, sub=1):
+    """자. n = 눈금 칸 수, big = 긴 눈금 간격(칸)"""
+    b = rect(x, y, w, h, fill, stroke, 1.5, 1.2)
+    for k in range(n * sub + 1):
+        xx = x + w * k / (n * sub)
+        ln = h * (0.5 if k % (big * sub) == 0 else 0.34 if k % sub == 0 else 0.2)
+        b += line(xx, y if top else y + h, xx, y + ln if top else y + h - ln, stroke, 0.9)
+    return b
+
+
+def thermometer(cx, cy, h, level=0.6, color=RED, w=7):
+    """온도계. (cx, cy) = 둥근 끝의 가운데, h = 관의 길이, level = 0~1"""
+    b = rect(f'{cx - w / 2:.1f}', f'{cy - h:.1f}', w, h, '#ffffff', INK, w / 2, 1.2) + circle(cx, cy, w * 0.95, color, INK, 1.2)
+    b += rect(f'{cx - w / 2 + 1.7:.1f}', f'{cy - h * level:.1f}', w - 3.4, f'{h * level:.1f}', color, 'none', 1, 0)
+    for k in range(6):
+        y = cy - h * (0.2 + 0.14 * k)
+        b += line(cx + w / 2 + 2, y, cx + w / 2 + (6 if k % 2 == 0 else 4), y, INK, 0.9)
+    return b
+
+
+def candle(cx, cy, h=30):
+    """양초. (cx, cy) = 바닥 가운데"""
+    b = rect(cx - 7, cy - h, 14, h, '#fbf3dc', '#b9a36a', 2, 1.2) + line(cx, cy - h, cx, cy - h - 5, INK, 1.2)
+    f = cy - h - 5
+    return b + path(f'M{cx},{f - 19} Q{cx + 9},{f - 6} {cx},{f + 1} Q{cx - 9},{f - 6} {cx},{f - 19}Z', '#ffb43a', '#e07b1f', 1) \
+        + path(f'M{cx},{f - 10} Q{cx + 4},{f - 4} {cx},{f} Q{cx - 4},{f - 4} {cx},{f - 10}Z', '#fff2b8', 'none', 0)
+
+
+def bottle(cx, cy, h=46, w=20, fill='#cfe6fb', cap=BLUE):
+    """물병. (cx, cy) = 바닥 가운데"""
+    b = path(f'M{cx - w / 2},{cy} V{cy - h * 0.66:.1f} Q{cx - w / 2},{cy - h * 0.8:.1f} {cx - w * 0.2:.1f},{cy - h * 0.86:.1f} H{cx + w * 0.2:.1f} '
+             f'Q{cx + w / 2},{cy - h * 0.8:.1f} {cx + w / 2},{cy - h * 0.66:.1f} V{cy} Z', fill, '#5b7fae', 1.3)
+    b += rect(f'{cx - w * 0.2:.1f}', f'{cy - h:.1f}', f'{w * 0.4:.1f}', f'{h * 0.13:.1f}', cap, '#2b3772', 1, 0.8)
+    return b + rect(f'{cx - w / 2:.1f}', f'{cy - h * 0.52:.1f}', w, f'{h * 0.24:.1f}', '#ffffff', '#5b7fae', 0, 0.9)
+
+
+def scale_dish(cx, cy, w=54, text='', item=''):
+    """전자저울. (cx, cy) = 바닥 가운데"""
+    b = rect(cx - w / 2, cy - 15, w, 15, '#dfe4ee', INK, 3, 1.2) + rect(cx - w / 2 + 4, cy - 20, w - 8, 5, '#aeb8ca', INK, 1.5, 1)
+    b += rect(cx - 17, cy - 12, 34, 9, '#1f3b2c', INK, 1, 0.7) + T(cx, cy - 4.8, text, 7.5, '#9df0b8', weight=700)
+    return b + item
+
+
+def balance(cx, cy, s=1.0, left='', right=''):
+    """양팔저울. (cx, cy) = 바닥 가운데"""
+    b = line(0, 0, 0, -52, INK, 3) + rect(-18, -4, 36, 5, INK, INK, 2, 1) + line(-34, -48, 34, -48, INK, 2.4) + circle(0, -50, 3, '#e0b13c', INK, 1)
+    for x in (-34, 34):
+        b += line(x, -48, x - 11, -22, GRAY, 1) + line(x, -48, x + 11, -22, GRAY, 1) + path(f'M{x - 13},-22 Q{x},-12 {x + 13},-22Z', '#d9dee8', INK, 1.1)
+    return group(b + left + right, cx, cy, s)
+
+
+def bulb(cx, cy, r=11, on=True):
+    """전구"""
+    b = circle(cx, cy, r, '#fff3b0' if on else '#f2f4f8', INK, 1.3) + rect(f'{cx - r * 0.42:.1f}', f'{cy + r * 0.85:.1f}', f'{r * 0.84:.1f}', f'{r * 0.6:.1f}', '#aeb8ca', INK, 1, 1)
+    if on:
+        for k in range(-2, 3):
+            a = math.radians(-90 + 36 * k)
+            b += line(cx + r * 1.3 * math.cos(a), cy + r * 1.3 * math.sin(a), cx + r * 1.7 * math.cos(a), cy + r * 1.7 * math.sin(a), '#e59a1a', 1.5)
+    return b
