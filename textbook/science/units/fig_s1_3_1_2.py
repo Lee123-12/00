@@ -90,8 +90,8 @@ def fig_balance():
         b += arrow(cx - r - 92, y, cx - dx - 3, y, HEAT, 2, 8)
     b += line(cx - r - 6, cy, cx + r + 8, cy, '#ffffff', 1, '4 3')
     for s in (-1, 1):
-        b += path(f'M{cx + 26},{cy + s * 8} Q{cx + 44},{cy + s * 26} {cx + 22},{cy + s * 45}', 'none', '#c93b3b', 3)
-        b += poly([(cx + 14, cy + s * 50), (cx + 29, cy + s * 49), (cx + 21, cy + s * 39)], '#c93b3b')
+        b += path(f'M{cx + 26},{cy + s * 8} Q{cx + 44},{cy + s * 26} {cx + 22},{cy + s * 45}', 'none', '#ffb03b', 3.4)
+        b += poly([(cx + 14, cy + s * 50), (cx + 29, cy + s * 49), (cx + 21, cy + s * 39)], '#ffb03b')
     b += T(62, 20, '태양 에너지', 11.5, HEAT, weight=700)
     b += T(cx + r + 14, cy + 4, '저위도', 11.5, INK, 'start', 700) + T(cx + 34, 22, '고위도', 11.5, INK, 'start', 700) + T(cx + 34, 146, '고위도', 11.5, INK, 'start', 700)
     for y, nm, a, c, s in ((20, '저위도', 190, 140, '에너지가 남는다'), (84, '고위도', 78, 120, '에너지가 모자란다')):

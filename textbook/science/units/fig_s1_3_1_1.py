@@ -101,7 +101,7 @@ def fig_interior():
     return svg(680, 222, b)
 
 
-# 표준 대기의 높이(km)별 기온(℃)
+# 표준 대기의 높이(km)별 기온(°C)
 AIR = [(0, 15), (11, -56.5), (20, -56.5), (32, -44.5), (47, -2.5), (51, -2.5), (71, -58.5), (80, -76.5), (86, -86.9), (91, -86.3), (100, -78), (108, -40), (113, 0), (116, 28)]
 
 
@@ -125,7 +125,7 @@ def fig_atm():
         b += line(x - 4, Y(z), x, Y(z), INK, 1.1) + T(x - 8, Y(z) + 4, str(z), 10.5, INK, 'end')
     for t in (-80, -40, 0, 40):
         b += line(X(t), y + h, X(t), y + h + 4, INK, 1.1) + T(X(t), y + h + 17, str(t).replace('-', '−'), 10.5, INK)
-    b += T(x + w + 4, y + h + 17, '기온(℃)', 10.5, INK, 'start') + f'<text transform="translate(12 {y + h / 2:.0f}) rotate(-90)" text-anchor="middle" font-size="10.5" fill="{INK}">높이(km)</text>'
+    b += T(x + w + 4, y + h + 17, '기온(°C)', 10.5, INK, 'start') + f'<text transform="translate(12 {y + h / 2:.0f}) rotate(-90)" text-anchor="middle" font-size="10.5" fill="{INK}">높이(km)</text>'
     pts = [(X(t), Y(z)) for z, t in AIR ]
     b += '<polyline points="' + ' '.join(f'{a:.1f},{c:.1f}' for a, c in pts) + f'" fill="none" stroke="{RED}" stroke-width="2.6" stroke-linejoin="round"/>'
     # 오존층
@@ -163,7 +163,7 @@ def fig_water():
 
 
 def _ocean_curve(kind):
-    """(수온 ℃, 깊이 m) 점: 적도 / 중위도 / 고위도 해역"""
+    """(수온 °C, 깊이 m) 점: 적도 / 중위도 / 고위도 해역"""
     if kind == 'high':
         return [(2.6, 0), (2.5, 400), (2.3, 1400)]
     mix, t0, tb, kk = {'low': (50, 28, 900, 4.6), 'mid': (200, 19, 1000, 2.5)}[kind]
@@ -193,7 +193,7 @@ def fig_ocean():
     b += f'<polyline points="{pts}" fill="none" stroke="{RED}" stroke-width="2.6" stroke-linejoin="round"/>'
     for t in (0, 10, 20):
         b += line(X(t), y - 4, X(t), y, INK, 1.1) + T(X(t), y - 8, str(t), 10.5, INK)
-    b += T(x + w + 3, y - 8, '수온(℃)', 10.5, INK, 'start')
+    b += T(x + w + 3, y - 8, '수온(°C)', 10.5, INK, 'start')
     for z in (0, 500, 1000):
         b += line(x - 4, Y(z), x, Y(z), INK, 1.1) + T(x - 7, Y(z) + 4, str(z), 10.5, INK, 'end')
     b += f'<text transform="translate(13 {y + h / 2 + 6:.0f}) rotate(-90)" text-anchor="middle" font-size="10.5" fill="{INK}">깊이(m)</text>'
@@ -287,7 +287,7 @@ def fig_ex_air():
         b += line(x - 4, Y(z), x, Y(z), INK, 1.1) + T(x - 7, Y(z) + 4, str(z), 10.5, INK, 'end')
     for z, s in ((5, 'A'), (30, 'B'), (65, 'C'), (98, 'D')):
         b += T(x + w + 14, Y(z) + 5, s, 13, INK, weight=700)
-    b += T(x + w / 2, y + h + 17, '기온(℃)', 10.5, INK) + f'<text transform="translate(10 {y + h / 2:.0f}) rotate(-90)" text-anchor="middle" font-size="10.5" fill="{INK}">높이(km)</text>'
+    b += T(x + w / 2, y + h + 17, '기온(°C)', 10.5, INK) + f'<text transform="translate(10 {y + h / 2:.0f}) rotate(-90)" text-anchor="middle" font-size="10.5" fill="{INK}">높이(km)</text>'
     return svg(250, 186, b)
 
 
@@ -298,7 +298,7 @@ def _sea_graph(w, h, curves, labs):
     b = arrow(x - 4, y, x + w - 44, y, INK, 1.2, 7) + arrow(x, y - 4, x, y + h - 26, INK, 1.2, 7)
     for t in (10, 20):
         b += line(X(t), y - 3, X(t), y + 3, INK, 1.1) + T(X(t), y - 8, str(t), 10.5, INK)
-    b += T(x + w - 44, y - 9, '수온(℃)', 10.5, INK, 'end') + T(x - 6, y + 4, '0', 10.5, INK, 'end')
+    b += T(x + w - 44, y - 9, '수온(°C)', 10.5, INK, 'end') + T(x - 6, y + 4, '0', 10.5, INK, 'end')
     for z in (500, 1000):
         b += line(x - 3, Y(z), x + 3, Y(z), INK, 1.1) + T(x - 6, Y(z) + 4, str(z), 10.5, INK, 'end')
     b += f'<text transform="translate(9 {y + h / 2:.0f}) rotate(-90)" text-anchor="middle" font-size="10.5" fill="{INK}">깊이(m)</text>'

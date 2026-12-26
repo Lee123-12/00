@@ -20,7 +20,10 @@
 | `build.py` | 표지, 이 책의 구성, 차례, 대단원 표지, 소단원들, 정답과 풀이를 한 권의 HTML로 묶음 |
 | `pages.py`, `render.js` | 차례의 쪽 번호 찾기, 표지와 본문을 PDF 한 권으로 출력 |
 | `preview.py`, `preview.js` | 한 소단원의 그림만 모아 `build/preview.png`로 찍어 보기 |
+| `finish.py` | 완성한 PDF에 제목과 책갈피를 넣고, 차례·마무리 문제에서 해당 쪽으로 가는 연결을 되살린다 (`pypdf` 필요) |
 | `check.py` | 한 소단원 점검: 블록 높이, 쪽 나눔, 줄바꿈, id 중복, 쪽 그림(`/tmp/chk/`) |
+| `bookcheck.py`, `shortlines.js` | 책 한 권 점검: 책갈피와 연결, 밀린 쪽, 많이 빈 쪽, 나쁜 줄바꿈, 짧게 남은 줄 |
+| `pagediff.py` | 옛 PDF와 새 PDF를 견주어 바뀐 쪽만 찾기 (고친 뒤 눈으로 볼 쪽을 고를 때) |
 
 ## PDF 만들기
 
@@ -30,12 +33,13 @@
 python3 preview.py s1_2_2_2 fig_nacl        # 그림만 미리 보기 (그림 이름을 빼면 모두)
 
 python3 check.py Ⅰ-01                        # 소단원 하나를 한꺼번에 점검 (--fast: 쪽 나눔만, --book 2: 통합과학2)
+python3 bookcheck.py 1                      # 책 한 권을 다 만든 뒤 점검 (./make.sh 1 다음에)
 node ../tools/blocks.js . Ⅱ-2-02 > /tmp/b.txt && python3 ../tools/pagesim.py /tmp/b.txt   # 쪽 나눔 미리 계산
 python3 ../tools/fill.py out/science1.pdf 1 16      # 쪽마다 채움 비율
 python3 ../tools/badbreak.py out/science1.pdf 1 16  # 나쁜 줄바꿈 찾기
 ```
 
-필요한 것: Python 3, Node.js + Playwright(Chromium), `pdfunite`·`pdftotext`(poppler-utils),
+필요한 것: Python 3, Node.js + Playwright(Chromium), `pdfunite`·`pdftotext`(poppler-utils), 책갈피용 `pypdf`,
 한글 글꼴 Noto Sans CJK KR (`apt-get install fonts-noto-cjk`).
 
 ## 전자 껍질 모형 (`draw.py`)

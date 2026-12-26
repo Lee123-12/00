@@ -110,6 +110,9 @@ table.t th { background: #e6ecf8; color: #24386b; }
 /* ── 책 전체 구조 ───────────────────────────────────────── */
 /* 쪽수 찾기용 표시. absolute로 두면 쪽 나눔 앞쪽에도 찍히므로 글 흐름 안에 아주 작게 둔다. */
 .marker { font-size: 1px; line-height: 0; color: #fff; }
+table.toc a { color: inherit; text-decoration: none; }
+/* 마무리 문제 제목 오른쪽의 풀이 쪽 안내 */
+a.ansref { float: right; font-size: 9.5pt; font-weight: 400; color: #5b6578; text-decoration: none; margin-top: 1.6mm; }
 .unit-head h1 .code { display: inline-block; background: #142650; color: #fff; border-radius: 1.5mm;
   padding: 0 2.6mm; margin-right: 3mm; font-size: 16pt; vertical-align: 2px; }
 .goal .std { margin: 2mm 0 0; padding-top: 2mm; border-top: 0.3mm dashed #c9d2e3; font-size: 9.4pt; color: #33405c; }
