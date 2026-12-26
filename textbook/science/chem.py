@@ -15,6 +15,13 @@ ION = {'H+': ('#fbd0cb', '#b93a2e'), 'OH-': ('#c9dbf8', '#2f5fb8'), 'Na+': ('#ea
        'NO3-': ('#fdf1cb', '#97761a'), 'Zn^2+': ('#dedaf3', '#5d52a3'), 'SO4^2-': ('#fde6cd', '#a8621c'), 'Mg^2+': ('#dcebea', '#3f7f7a'), 'Fe^2+': ('#e2ecd2', '#5f7a2c'), 'CO3^2-': ('#efe3d2', '#7a5a2e'), 'Ca^2+': ('#f3e0d6', '#96553a')}
 METAL = {'Cu': ('#e0966a', '#8a4520'), 'Ag': ('#dfe3ea', '#6b7488'), 'Zn': ('#c3cbd8', '#55607a'), 'Mg': ('#d9dee6', '#66718a'), 'Fe': ('#a9b0bc', '#444d5e')}
 
+# 지시약 색: 산성, 중성, 염기성일 때 (용액의 칠)
+BTB = ('#f8e07a', '#9ed48f', '#86b3ec')
+PHEN = ('#f3f7fb', '#f3f7fb', '#f08bb4')
+METHYL = ('#ee8474', '#f8d765', '#f8d765')
+LITMUS_R, LITMUS_B = '#e78f96', '#8fb0e6'
+ACID, NEUT, BASE = '#b4442f', '#3b7a35', '#2f5fb8'       # 액성을 쓰는 글자 색
+
 # 본고딕(굵게)의 글자 폭(em). 반응식에서 화살표를 화학식의 가운데에 맞출 때 쓴다.
 _W = dict(zip('ABCDEFGHIKLMNOPRSTUVWXYZabcdefghiklmnoprstuvwxyz()', (.641, .681, .656, .714, .615, .585, .717, .757, .33, .686, .578, .853, .749, .77, .667, .682, .624, .625, .748, .619, .915, .627, .58, .613,
                                                                           .591, .644, .527, .644, .581, .372, .597, .64, .304, .604, .315, .964, .641, .626, .644, .436, .495, .421, .637, .576, .863, .562, .574, .511, .378, .378)))
@@ -32,8 +39,9 @@ def fw(f, size, charge=True):
     return size * (w + 0.7 * 0.59 * len(ch) * charge)
 
 
-def eq(x, y, s, size=15, color=INK, arrow_w=34):
-    """화학 반응식을 왼쪽 x에서부터 쓴다. s = '2CuO + C -> 2Cu + CO2'. 돌려주는 값: (그림, [화학식마다 가운데 x], 오른쪽 끝)"""
+def eq(x, y, s, size=15, color=INK, arrow_w=34, cmap=None):
+    """화학 반응식을 왼쪽 x에서부터 쓴다. s = '2CuO + C -> 2Cu + CO2', cmap = {화학식: 색}.
+    돌려주는 값: (그림, [화학식마다 가운데 x], 오른쪽 끝)"""
     b, mids = '', []
     for tok in s.split():
         if tok == '->':
@@ -45,7 +53,7 @@ def eq(x, y, s, size=15, color=INK, arrow_w=34):
         else:
             n, f = re.match(r'(\d*)(.+)', tok).groups()
             w0, w = 0.59 * size * len(n), fw(f, size)
-            b += T(round(x, 1), y, n + chs(f, size), size, color, 'start', 700)
+            b += T(round(x, 1), y, n + chs(f, size), size, (cmap or {}).get(f, color), 'start', 700)
             mids.append(round(x + w0 + w / 2, 1))
             x += w0 + w
     return b, mids, x
@@ -103,6 +111,11 @@ def oxide(x, y, f, r=12, rot=0, ro=None):
 
 def electron(x, y, r=5.4):
     return circle(x, y, r, '#ffd95e', '#b8860b', 1) + line(x - r * 0.5, y, x + r * 0.5, y, '#6b4a00', 1.3)
+
+
+def water(x, y, size=10.5):
+    """중화 반응으로 생긴 물 분자"""
+    return ellipse(x, y, size * 1.5, size, '#ffffff', '#7a94b8', 1.1) + T(x, y + size * 0.36, chs('H2O', size), size, '#44546e', weight=700)
 
 
 # ── 기구 ──────────────────────────────────────────────────
