@@ -77,6 +77,7 @@ class Graph:
         (self.x0, self.x1), (self.y0, self.y1) = xr, yr
         self.L, self.R, self.Tm, self.B = L, R, Tm, B
         self.xlabel, self.ylabel = xlabel, ylabel
+        self.xdrop = None          # 가로축 이름을 축에서 얼마나 아래에 쓸지 (None이면 눈금 숫자와 같은 줄)
         self.back, self.front = [], []
 
     def X(self, x):
@@ -87,6 +88,10 @@ class Graph:
 
     def P(self, pts):
         return [(self.X(x), self.Y(y)) for x, y in pts]
+
+    def left(self):
+        """세로축의 화면 x 좌표 (가로축 범위에 0이 없으면 왼쪽 끝)"""
+        return self.X(0) if self.x0 <= 0 <= self.x1 else self.X(self.x0)
 
     def fill(self, pts, color):
         self.back.append(poly(self.P(pts), color))
@@ -104,7 +109,7 @@ class Graph:
         if to_x:
             self.back.append(line(self.X(x), self.Y(y), self.X(x), ax, GRAY, 1, '4 3'))
         if to_y:
-            self.back.append(line(self.X(x), self.Y(y), self.X(0), self.Y(y), GRAY, 1, '4 3'))
+            self.back.append(line(self.X(x), self.Y(y), self.left(), self.Y(y), GRAY, 1, '4 3'))
         return self
 
     def xtick(self, x, label=None, above=False):
@@ -115,9 +120,9 @@ class Graph:
         return self
 
     def ytick(self, y, label=None):
-        self.front.append(line(self.X(0) - 3, self.Y(y), self.X(0) + 3, self.Y(y), INK, 1.2))
+        self.front.append(line(self.left() - 3, self.Y(y), self.left() + 3, self.Y(y), INK, 1.2))
         lab = str(y) if label is None else label
-        self.front.append(T(self.X(0) - 7, self.Y(y) + 4, lab, 11, INK, 'end'))
+        self.front.append(T(self.left() - 7, self.Y(y) + 4, lab, 11, INK, 'end'))
         return self
 
     def note(self, x, y, s, size=11, color=INK, anchor='middle', weight=400):
@@ -126,12 +131,13 @@ class Graph:
 
     def render(self):
         ax = self.Y(0) if self.y0 <= 0 <= self.y1 else self.Y(self.y0)
-        right = self.ox + self.w - 6
-        axes = (arrow(self.X(0) - 4, ax, right, ax, INK, 1.2, 8)
-                + arrow(self.X(0), self.Y(self.y0) + (4 if self.y0 == 0 else 0), self.X(0), self.oy + 6, INK, 1.2, 8)
-                + T(right, ax + 18, self.xlabel, 11.5, INK, 'end')
-                + T(self.X(0) + 8, self.oy + 14, self.ylabel, 11.5, INK, 'start')
-                + T(self.X(0) - 5, ax + 14, '0', 11, INK, 'end'))
+        right, x = self.ox + self.w - 6, self.left()
+        origin = self.x0 <= 0 <= self.x1 and self.y0 <= 0 <= self.y1      # 두 축이 모두 0에서 만날 때만 '0'을 쓴다
+        axes = (arrow(x - 4, ax, right, ax, INK, 1.2, 8)
+                + arrow(x, self.Y(self.y0) + (4 if self.y0 == 0 else 0), x, self.oy + 6, INK, 1.2, 8)
+                + T(right, ax + (18 if self.xdrop is None else self.xdrop), self.xlabel, 11.5, INK, 'end')
+                + T(x + 8, self.oy + 14, self.ylabel, 11.5, INK, 'start')
+                + (T(x - 5, ax + 14, '0', 11, INK, 'end') if origin else ''))
         return ''.join(self.back) + axes + ''.join(self.front)
 
 
